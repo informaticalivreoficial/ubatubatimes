@@ -32,13 +32,7 @@ class CardBalneabilidadeGeneratorService
 
     public function make(array $data, string $template = 'card-balneabilidade.png'): string
     {
-        $templatePath = storage_path("app/templates/{$template}");
-
-        if (!file_exists($templatePath)) {
-            throw new \Exception("Template não encontrado: {$templatePath}");
-        }
-
-        $image = $this->imageManager->read($templatePath);
+        $image = $this->readTemplate($template);
 
         $this->drawValue($image, (string) ($data['resultados'] ?? '-'), self::POSITIONS['resultados'], 32);
         $this->drawValue($image, (string) ($data['proprias'] ?? '-'), self::POSITIONS['proprias'], 32);
@@ -55,6 +49,34 @@ class CardBalneabilidadeGeneratorService
         Storage::disk()->put($relativePath, (string) $image->toPng());
 
         return Storage::disk()->url($relativePath);
+    }
+
+    /**
+     * Lê o template do arquivo local (desenvolvimento) ou do disco padrão
+     * (R2 em produção), necessário porque o container não tem volume persistente.
+     */
+    private function readTemplate(string $template): ImageInterface
+    {
+        $templatePath = storage_path("app/templates/{$template}");
+
+        if (is_file($templatePath)) {
+            return $this->imageManager->read($templatePath);
+        }
+
+        $path = "templates/{$template}";
+        $disk = Storage::disk();
+
+        if (! $disk->exists($path)) {
+            throw new \RuntimeException("Template não encontrado: {$template}");
+        }
+
+        $contents = $disk->get($path);
+
+        if ($contents === null || $contents === '') {
+            throw new \RuntimeException("Template não encontrado: {$template}");
+        }
+
+        return $this->imageManager->read($contents);
     }
 
     /**
