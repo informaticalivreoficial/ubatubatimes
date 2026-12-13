@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Config;
 use App\Models\Post;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +19,25 @@ class GerarNoticiaCardService
     private const WIDTH = 1080;
 
     private const HEIGHT = 1080;
+
+    /**
+     * Altura da faixa de marca no topo do card.
+     */
+    private const BRAND_HEIGHT = 104;
+
+    /**
+     * Altura da logomarca dentro da faixa de marca.
+     */
+    private const BRAND_LOGO_HEIGHT = 64;
+
+    /**
+     * Margem e respiro interno do selo branco que apoia a logomarca.
+     */
+    private const BRAND_MARGIN_X = 48;
+
+    private const BRAND_PADDING_X = 16;
+
+    private const BRAND_PADDING_Y = 12;
 
     /**
      * Diretório relativo dentro de storage/app/public onde os cards
@@ -121,11 +141,70 @@ class GerarNoticiaCardService
     private function drawBrand(ImageInterface $img): void
     {
         $img->drawRectangle(0, 0, function (RectangleFactory $rectangle) {
-            $rectangle->size(self::WIDTH, 92);
+            $rectangle->size(self::WIDTH, self::BRAND_HEIGHT);
             $rectangle->background('rgba(0, 0, 0, 0.45)');
         });
 
-        $img->text(mb_strtoupper(Str::headline((string) config('app.name'))), 60, 46, function (FontFactory $font) {
+        $logo = $this->brandLogo();
+
+        if ($logo === null) {
+            $this->drawBrandText($img);
+
+            return;
+        }
+
+        $badgeWidth  = $logo->width() + (self::BRAND_PADDING_X * 2);
+        $badgeHeight = $logo->height() + (self::BRAND_PADDING_Y * 2);
+        $badgeX      = self::BRAND_MARGIN_X;
+        $badgeY      = (int) round((self::BRAND_HEIGHT - $badgeHeight) / 2);
+
+        // Selo branco para a logomarca colorida ficar legível sobre a foto.
+        $img->drawRectangle($badgeX, $badgeY, function (RectangleFactory $rectangle) use ($badgeWidth, $badgeHeight) {
+            $rectangle->size($badgeWidth, $badgeHeight);
+            $rectangle->background('rgba(255, 255, 255, 0.96)');
+        });
+
+        $img->place(
+            $logo,
+            'top-left',
+            $badgeX + self::BRAND_PADDING_X,
+            $badgeY + self::BRAND_PADDING_Y,
+        );
+    }
+
+    /**
+     * Carrega a logomarca configurada no painel (Config::logo). Retorna null
+     * quando não há logo cadastrado, o arquivo não existe ou falha a leitura,
+     * permitindo que o card caia no nome do site.
+     */
+    private function brandLogo(): ?ImageInterface
+    {
+        try {
+            $path = Config::find(1)?->logo;
+
+            if (! is_string($path) || $path === '' || ! Storage::disk()->exists($path)) {
+                return null;
+            }
+
+            $logo = $this->image
+                ->read(Storage::disk()->get($path))
+                ->scale(height: self::BRAND_LOGO_HEIGHT);
+
+            $maxWidth = self::WIDTH - (self::BRAND_MARGIN_X * 2) - (self::BRAND_PADDING_X * 2);
+
+            return $logo->width() > $maxWidth ? $logo->scale(width: $maxWidth) : $logo;
+        } catch (Throwable $exception) {
+            Log::warning('GerarNoticiaCard: erro ao carregar a logomarca', [
+                'erro' => $exception->getMessage(),
+            ]);
+
+            return null;
+        }
+    }
+
+    private function drawBrandText(ImageInterface $img): void
+    {
+        $img->text(mb_strtoupper(Str::headline((string) config('app.name'))), 60, (int) (self::BRAND_HEIGHT / 2), function (FontFactory $font) {
             $font->filename($this->fontBold);
             $font->size(38);
             $font->color('#ffffff');
