@@ -5,6 +5,7 @@ namespace Tests\Feature\Web;
 use App\Livewire\Web\ContactForm;
 use App\Mail\Web\OrcamentoRetorno;
 use App\Mail\Web\SendOrcamento;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
@@ -12,6 +13,8 @@ use Tests\TestCase;
 
 class ContactFormTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_notificacao_interna_vai_para_a_caixa_de_contato_do_site(): void
     {
         Mail::fake();
