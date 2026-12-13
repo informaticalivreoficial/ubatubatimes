@@ -22,7 +22,6 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\DomCrawler\Crawler;
-use Vedmant\FeedReader\Facades\FeedReader;
 
 class PostController extends Controller
 {

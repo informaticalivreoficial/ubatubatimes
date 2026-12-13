@@ -25,6 +25,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('posts:purge-deleted')->everyMinute()->withoutOverlapping();
         $schedule->command('app:clear-logs')->everyMinute()->withoutOverlapping();        
         $schedule->command('boletim:postar')->everyMinute()->withoutOverlapping();
+        // Rede de segurança: reenvia cards de notícias pendentes (máx. 3 por execução).
+        $schedule->command('noticias:postar-cards')->hourly()->withoutOverlapping();
         $schedule->command('cache:clear-thumbs')->everyMinute()->withoutOverlapping();
     }
 

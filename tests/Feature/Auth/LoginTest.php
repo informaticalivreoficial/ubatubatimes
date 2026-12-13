@@ -4,7 +4,7 @@ namespace Tests\Feature\Auth;
 
 use App\Livewire\Auth\Login;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 class LoginTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     public function test_pagina_de_login_e_exibida(): void
     {

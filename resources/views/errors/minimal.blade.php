@@ -8,6 +8,14 @@
 
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
+        @php
+            // A tela de erro precisa renderizar mesmo sem o registro de configuração
+            // (ex.: banco indisponível), por isso os fallbacks abaixo.
+            $siteName = $config->app_name ?? config('app.name');
+            $favicon = $config?->getfaveicon() ?? url(asset('theme/images/image.jpg'));
+            $logo = $config?->getlogo() ?? asset('theme/images/image.jpg');
+        @endphp
+
         <!-- Bootstrap  -->
         <link rel="stylesheet" type="text/css" href="{{url(asset('frontend/assets/css/bootstrap.min.css'))}}" >
 
@@ -21,11 +29,11 @@
         <link href='http://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700' rel='stylesheet' type='text/css'>
 
         <!-- Favicon and touch icons  -->
-        <link href="{{$config->getfaveicon()}}" rel="apple-touch-icon-precomposed" sizes="144x144">
-        <link href="{{$config->getfaveicon()}}" rel="apple-touch-icon-precomposed" sizes="114x114">
-        <link href="{{$config->getfaveicon()}}" rel="apple-touch-icon-precomposed" sizes="72x72">
-        <link href="{{$config->getfaveicon()}}" rel="apple-touch-icon-precomposed">
-        <link href="{{$config->getfaveicon()}}" rel="shortcut icon">
+        <link href="{{$favicon}}" rel="apple-touch-icon-precomposed" sizes="144x144">
+        <link href="{{$favicon}}" rel="apple-touch-icon-precomposed" sizes="114x114">
+        <link href="{{$favicon}}" rel="apple-touch-icon-precomposed" sizes="72x72">
+        <link href="{{$favicon}}" rel="apple-touch-icon-precomposed">
+        <link href="{{$favicon}}" rel="shortcut icon">
 
         <!--[if lt IE 9]>
             <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
@@ -40,8 +48,8 @@
                     <div class="row">
                         <div class="col-md-12">
                             <div id="logo" class="logo">
-                                <a href="{{route('web.home')}}" title="{{$config->app_name}}">
-                                    <img src="{{$config->getlogo()}}" alt="{{$config->app_name}}" />
+                                <a href="{{route('web.home')}}" title="{{$siteName}}">
+                                    <img src="{{$logo}}" alt="{{$siteName}}" />
                                 </a>
                             </div>
                         </div>
