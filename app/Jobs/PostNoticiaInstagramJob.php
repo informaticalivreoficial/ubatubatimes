@@ -11,6 +11,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 class PostNoticiaInstagramJob implements ShouldQueue
@@ -49,8 +50,23 @@ class PostNoticiaInstagramJob implements ShouldQueue
 
         $card = $cards->handle($post);
 
+        $imageUrl = $this->absoluteUrl((string) $card['url']);
+
+        if ($imageUrl === '') {
+            Log::error('PostNoticiaInstagram: card sem URL pública, envio cancelado.', [
+                'post' => $post->id,
+                'card' => $card['path'] ?? null,
+            ]);
+
+            return;
+        }
+
         $payload = [
-            'image'      => $card['url'],
+            // `image` e `image_url` carregam a mesma URL: o Make monta o cenário
+            // com um dos dois nomes e, quando o campo mapeado não existe no
+            // webhook, o módulo do Instagram falha com "image_url was empty".
+            'image'      => $imageUrl,
+            'image_url'  => $imageUrl,
             'title'      => $post->title,
             'url'        => route('web.noticia', ['slug' => $post->slug]),
             'caption'    => $this->caption($post),
@@ -91,7 +107,23 @@ class PostNoticiaInstagramJob implements ShouldQueue
         Log::info('PostNoticiaInstagram: card enviado para o Make', [
             'post'   => $post->id,
             'titulo' => $post->title,
+            'imagem' => $imageUrl,
         ]);
+    }
+
+    /**
+     * Garante que o Make receba uma URL absoluta, mesmo quando o disco
+     * configurado devolve apenas o caminho relativo.
+     */
+    private function absoluteUrl(string $url): string
+    {
+        $url = trim($url);
+
+        if ($url === '') {
+            return '';
+        }
+
+        return Str::startsWith($url, ['http://', 'https://']) ? $url : url($url);
     }
 
     private function caption(Post $post): string

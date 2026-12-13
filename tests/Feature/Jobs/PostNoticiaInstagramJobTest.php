@@ -92,8 +92,12 @@ class PostNoticiaInstagramJobTest extends TestCase
         (new PostNoticiaInstagramJob($post->id))->handle(app(GerarNoticiaCardService::class));
 
         Http::assertSent(function ($request) use ($post) {
+            $image = (string) $request['image'];
+
             return $request->url() === 'https://hook.test/noticias'
-                && str_contains((string) $request['image'], '/storage/cards/')
+                && str_contains($image, '/storage/cards/')
+                && str_starts_with($image, 'http')
+                && $request['image_url'] === $image
                 && $request['title'] === $post->title
                 && $request['url'] === route('web.noticia', ['slug' => $post->slug])
                 && $request['post_id'] === $post->id
@@ -129,6 +133,23 @@ class PostNoticiaInstagramJobTest extends TestCase
         $this->criarCapa($post);
 
         (new PostNoticiaInstagramJob($post->id))->handle(app(GerarNoticiaCardService::class));
+
+        Http::assertNothingSent();
+        $this->assertNull($post->fresh()->instagram_posted_at);
+    }
+
+    public function test_nao_envia_quando_o_card_fica_sem_url(): void
+    {
+        Http::fake();
+
+        $post = $this->criarPost();
+
+        $cards = \Mockery::mock(GerarNoticiaCardService::class);
+        $cards->shouldReceive('handle')
+            ->once()
+            ->andReturn(['path' => 'cards/sem-url.jpg', 'url' => '']);
+
+        (new PostNoticiaInstagramJob($post->id))->handle($cards);
 
         Http::assertNothingSent();
         $this->assertNull($post->fresh()->instagram_posted_at);
