@@ -20,5 +20,8 @@
         "flatpickr": "^4.6.13",
         "imask": "^7.6.1",
         "sweetalert2": "^11.26.17"
+    },
+    "overrides": {
+        "postcss-selector-parser": "^6.1.6"
     }
 }
