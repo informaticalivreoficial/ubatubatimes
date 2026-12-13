@@ -11,13 +11,14 @@ class CleanupController extends Controller
     public function clean(Request $request)
     {
         $request->validate([
-            'type' => 'required|in:card,boletim,all',
+            'type' => 'required|in:card,boletim,balneabilidade,all',
         ]);
 
         $folders = match ($request->type) {
             'card' => ['cards'],
             'boletim' => ['boletins'],
-            'all' => ['cards', 'boletins'],
+            'balneabilidade' => ['balneabilidade'],
+            'all' => ['cards', 'boletins', 'balneabilidade'],
         };
 
         $removed = 0;

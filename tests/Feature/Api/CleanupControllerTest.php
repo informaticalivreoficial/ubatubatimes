@@ -99,4 +99,20 @@ class CleanupControllerTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['post']);
     }
+
+    public function test_limpa_apenas_os_cards_de_balneabilidade(): void
+    {
+        Storage::disk()->put('cards/noticia-999-20261213082000-ghi789.jpg', 'card');
+        Storage::disk()->put('balneabilidade/11111111-1111-1111-1111-111111111111.png', 'card');
+        Storage::disk()->put('balneabilidade/22222222-2222-2222-2222-222222222222.png', 'card');
+
+        $response = $this->withHeader('Authorization', $this->token())
+            ->postJson('/api/cleanup', ['type' => 'balneabilidade']);
+
+        $response->assertOk()
+            ->assertJson(['success' => true, 'removed' => 2]);
+
+        $this->assertTrue(Storage::disk()->exists('cards/noticia-999-20261213082000-ghi789.jpg'));
+        $this->assertEmpty(Storage::disk()->files('balneabilidade'));
+    }
 }

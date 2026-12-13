@@ -44,7 +44,9 @@ class CardBalneabilidadeGeneratorService
         }
 
         $fileName = Str::uuid() . '.png';
-        $relativePath = "cards/{$fileName}";
+        // Pasta própria para não se misturar aos cards de notícias (cards/),
+        // permitindo uma limpeza pontual via /api/cleanup?type=balneabilidade.
+        $relativePath = "balneabilidade/{$fileName}";
 
         Storage::disk()->put($relativePath, (string) $image->toPng());
 

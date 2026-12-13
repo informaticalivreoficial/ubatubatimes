@@ -30,8 +30,8 @@ class CardBalneabilidadeGeneratorServiceTest extends TestCase
             'ultima_atualizacao' => '11/12/2026',
         ], 'card-teste.png');
 
-        $this->assertStringContainsString('cards/', $url);
-        $this->assertCount(1, Storage::disk('local')->files('cards'));
+        $this->assertStringContainsString('balneabilidade/', $url);
+        $this->assertCount(1, Storage::disk('local')->files('balneabilidade'));
     }
 
     public function test_lanca_excecao_quando_o_template_nao_existe(): void
