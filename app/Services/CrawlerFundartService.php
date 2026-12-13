@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\PostNoticiaInstagramJob;
 use App\Models\Post;
 use App\Models\PostGb;
 use Carbon\Carbon;
@@ -102,6 +103,9 @@ class CrawlerFundartService
         if ($imageUrl !== null) {
             $this->storeCover($client, $manager, $post, $imageUrl);
         }
+
+        // Gera o card da notícia e envia ao Make para publicação no Instagram.
+        PostNoticiaInstagramJob::dispatch($post);
     }
 
     private function fetchContent(HttpClientInterface $client, string $link): ?string

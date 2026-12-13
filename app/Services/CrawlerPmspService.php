@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\PostNoticiaInstagramJob;
 use App\Models\Post;
 use App\Models\PostGb;
 use Carbon\Carbon;
@@ -116,6 +117,9 @@ class CrawlerPmspService
         }
 
         $this->handleImage($node, $contentCrawler, $post);
+
+        // Gera o card da notícia e envia ao Make para publicação no Instagram.
+        PostNoticiaInstagramJob::dispatch($post);
 
         Log::info('[CrawlerPMESP] ✓ Crawl finalizado com sucesso.');
     }

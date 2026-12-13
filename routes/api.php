@@ -15,3 +15,6 @@ Route::middleware('api.token')->post('/card/generate', [CardBalneabilidadeContro
 
 //Limpa Pasta Cards e Boletins após postagem nas Redes Sociais
 Route::middleware('api.token')->post('/cleanup', [CleanupController::class, 'clean']);
+
+//Limpa apenas o card de uma notícia após postagem nas Redes Sociais
+Route::middleware('api.token')->post('/cards/clean', [CleanupController::class, 'cleanPostCard'])->name('cards.clean');

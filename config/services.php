@@ -42,6 +42,7 @@ return [
 
     'make' => [
         'webhook' => env('MAKE_WEBHOOK_URL'),
+        'news_webhook' => env('MAKE_NEWS_WEBHOOK_URL'),
     ],
 
     'cetesb' => [

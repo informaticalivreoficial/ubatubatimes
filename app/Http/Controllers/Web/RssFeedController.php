@@ -3,39 +3,40 @@
 namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Models\{
-    Company,
-    Post
-};
-use Carbon\Carbon;
+use App\Models\Config;
+use App\Models\Post;
+use Illuminate\Http\Response;
 
 class RssFeedController extends Controller
 {
-    public function feed()
+    /**
+     * Quantidade máxima de publicações no feed.
+     */
+    private const POSTS_LIMIT = 30;
+
+    /**
+     * Gera o feed RSS 2.0 com as publicações mais recentes.
+     */
+    public function feed(): Response
     {
-        $postsHoje = Post::whereDate('created_at', Carbon::today())
-            ->whereIn('type', ['artigo', 'noticia'])
+        $config = Config::query()->find(1);
+
+        $posts = Post::query()
+            ->with(['categoryObject', 'userObject', 'images'])
+            ->whereIn('type', ['noticia', 'artigo'])
             ->postson()
-            ->limit(20)
+            ->orderByDesc('created_at')
+            ->limit(self::POSTS_LIMIT)
             ->get();
 
-        $paginas = Post::orderBy('created_at', 'DESC')
-            ->where('type', 'pagina')
-            ->postson()
-            ->limit(10)
-            ->get();
+        $xml = view('web.feed', [
+            'config' => $config,
+            'posts'  => $posts,
+        ])->render();
 
-        $empresas = Company::orderBy('views', 'DESC')
-            ->orderBy('client', 'DESC')
-            ->available()
-            ->limit(50)
-            ->get();
+        // Remove linhas em branco geradas pelas diretivas Blade, mantendo o XML limpo.
+        $xml = preg_replace('/^[ \t]*\R/m', '', (string) $xml);
 
-        return response()->view('web.feed', [
-            'artigos'  => $postsHoje->where('type', 'artigo'),
-            'noticias' => $postsHoje->where('type', 'noticia'),
-            'paginas'  => $paginas,
-            'empresas' => $empresas,
-        ])->header('Content-Type', 'application/xml');
+        return response($xml, 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
     }
 }

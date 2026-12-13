@@ -37,4 +37,29 @@ class CleanupController extends Controller
             'removed' => $removed,
         ]);
     }
+
+    /**
+     * Remove apenas o card gerado para uma notícia (cards/noticia-{id}-*),
+     * preservando cards de outras notícias ainda pendentes de postagem.
+     */
+    public function cleanPostCard(Request $request)
+    {
+        $data = $request->validate([
+            'post' => ['required', 'integer', 'exists:posts,id'],
+        ]);
+
+        $prefix = 'noticia-' . $data['post'] . '-';
+
+        $files = collect(Storage::disk()->files('cards'))
+            ->filter(fn (string $file) => str_starts_with(basename($file), $prefix));
+
+        if ($files->isNotEmpty()) {
+            Storage::disk()->delete($files->all());
+        }
+
+        return response()->json([
+            'success' => true,
+            'removed' => $files->count(),
+        ]);
+    }
 }

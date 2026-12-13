@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\PostNoticiaInstagramJob;
 use App\Models\Post;
 use App\Models\PostGb;
 use Carbon\Carbon;
@@ -114,6 +115,9 @@ class CrawlerSaoSebastiaoService
         ]);
 
         $this->handleImage($article, $post);
+
+        // Gera o card da notícia e envia ao Make para publicação no Instagram.
+        PostNoticiaInstagramJob::dispatch($post);
     }
 
     private function getContent(Crawler $crawler): string

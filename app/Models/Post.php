@@ -41,6 +41,7 @@ class Post extends Model
     protected $casts = [
         'status' => 'boolean',
         'comments' => 'boolean',
+        'instagram_posted_at' => 'datetime',
     ];
     
     protected static function boot()
@@ -130,9 +131,12 @@ class Post extends Model
 
     public function cover()
     {
-        $images = $this->images();
-        $cover = $images->where('cover', 1)->first(['path']) ??
-                $images->first(['path']);
+        // Reaproveita a relação já carregada (evita N+1 no feed e listagens).
+        $images = $this->relationLoaded('images')
+            ? $this->getRelation('images')
+            : $this->images()->get();
+
+        $cover = $images->where('cover', 1)->first() ?? $images->first();
 
         if (!$cover || empty($cover->path)) {
             return asset('theme/images/image.jpg');
