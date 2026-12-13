@@ -29,8 +29,12 @@ class PostBoletimDiario extends Command
             $caption .= "#surf #ubatuba #ondas #previsaodotempo";
 
             $response = Http::post(config('services.make.webhook'), [
-                'image'   => $url,
-                'caption' => $caption,
+                'image'      => $url,
+                'image_url'  => $url,
+                'type'       => 'boletim',
+                'caption'    => $caption,
+                // O Make apaga o card depois de publicar; /api/cleanup aceita o type.
+                'delete_url' => url('/api/cleanup'),
             ]);
 
             if ($response->failed()) {
