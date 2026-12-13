@@ -55,7 +55,7 @@
         </div>
 
         <div class="col-12 col-sm-6 col-xl-3">
-            <div class="small-box bg-warning">
+            <div class="small-box bg-purple">
                 <div class="inner">
                     <h3>{{ number_format($overview['pageViews'], 0, ',', '.') }}</h3>
                     <p>
