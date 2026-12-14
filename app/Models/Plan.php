@@ -14,7 +14,18 @@ class Plan extends Model
         'slug',
         'width',
         'height',
+        'description',
+        'price',
+        'highlight',
+        'sort_order',
         'active',
+    ];
+
+    protected $casts = [
+        'active' => 'boolean',
+        'highlight' => 'boolean',
+        'price' => 'decimal:2',
+        'sort_order' => 'integer',
     ];
 
     public function ads()

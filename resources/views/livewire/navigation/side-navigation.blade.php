@@ -120,6 +120,12 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a href="{{route('vendas.plans.index')}}" class="nav-link {{ Route::is('vendas.plans.index') ? 'active' : '' }}">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Formatos e Preços</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a href="{{route('vendas.contracts.index')}}" class="nav-link {{ Route::is('vendas.contracts.index') ? 'active' : '' }}">
                                 <i class="far fa-circle nav-icon"></i>
                                 <p>Contratos <span class="badge badge-info right">{{--$timeCount--}}</span></p>

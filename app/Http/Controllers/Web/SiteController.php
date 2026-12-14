@@ -9,12 +9,11 @@ use App\Support\Seo;
 use App\Models\Config;
 use App\Services\OndasService;
 use App\Services\PrevisaoTempoService;
+use App\Services\MediaKitService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Str;
-use Analytics;
 use App\Models\Company;
-use Spatie\Analytics\Period;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -360,79 +359,21 @@ class SiteController extends Controller
         ]);
     }
 
-    public function anunciar()
+    public function anunciar(MediaKitService $mediaKit)
     {
-        $labels = [];
-        $visitasMensais = [];
-
-        try {
-
-            $analytics = cache()->remember('analytics_12_months', 60, function () {
-
-                return Analytics::get(
-                    Period::months(12),
-                    metrics: ['totalUsers', 'screenPageViews'],
-                    dimensions: ['yearMonth'],
-                );
-
-            });
-
-            // 🔁 Fallback automático se não tiver dados suficientes
-            if ($analytics->isEmpty()) {
-                $analytics = Analytics::get(
-                    Period::months(6),
-                    metrics: ['totalUsers', 'screenPageViews'],
-                    dimensions: ['yearMonth'],
-                );
-            }
-
-            // 📅 ordena cronologicamente pelo yearMonth (formato "202506")
-            // A API do GA4 não garante a ordem de retorno, então ordenamos
-            // explicitamente antes de montar os arrays do gráfico.
-            $analytics = $analytics
-                ->filter(fn ($item) => isset($item['yearMonth']))
-                ->sortBy(fn ($item) => $item['yearMonth'])
-                ->values();
-
-            foreach ($analytics as $item) {
-
-                $mes = \Carbon\Carbon::createFromFormat('Ym', $item['yearMonth'])
-                    ->translatedFormat('M');
-
-                $labels[] = ucfirst($mes);
-
-                $visitasMensais[] =
-                    ($item['totalUsers'] ?? 0) +
-                    ($item['screenPageViews'] ?? 0);
-            }
-
-        } catch (\Throwable $e) {
-            // 🔒 segurança total (nunca quebra a página)
-            $labels = [];
-            $visitasMensais = [];
-        }
-
-        $visitasTotal = array_sum($visitasMensais);
-
-        $postsStats = [
-            'artigos' => \App\Models\Post::where('type', 'artigo')->count(),
-            'noticias' => \App\Models\Post::where('type', 'noticia')->count(),
-        ];
+        $data = $mediaKit->build($this->config);
 
         $head = $this->seo->render(
-            'Anuncie Aqui - ' . $this->config->app_name,
-            $this->config->information ?? 'Nossa equipe está pronta para melhor atender!',
+            'Anuncie no ' . $this->config->app_name . ' - Mídia Kit',
+            'Audiência, alcance e formatos de anúncio do maior portal de notícias de Ubatuba e Litoral Norte.',
             route('web.anunciar'),
             $this->config->getmetaimg() ?? 'https://informaticalivre.com.br/media/metaimg.jpg'
         );
 
-        return view('web.anunciar', [
+        return view('web.anunciar', array_merge($data, [
             'head' => $head,
-            'visitas' => $visitasTotal,
-            'labels' => $labels,
-            'visitasMensais' => $visitasMensais,
-            'postsStats' => $postsStats,
-        ]);
+            'config' => $this->config,
+        ]));
     }
 
     public function pesquisa(Request $request)

@@ -48,6 +48,7 @@ class Config extends Model
 
         //Social
         'facebook', 'twitter', 'instagram', 'youtube', 'linkedin',
+        'social_youtube_followers', 'social_tiktok_followers', 'social_x_followers',
 
         //Seo
         'information', 
@@ -145,6 +146,21 @@ class Config extends Model
     public function setDisplayAddressAttribute($value)
     {
         $this->attributes['display_address'] = ($value == true || $value == '1' ? 1 : 0);
+    }
+
+    public function setSocialYoutubeFollowersAttribute($value)
+    {
+        $this->attributes['social_youtube_followers'] = ($value === '' || $value === null) ? null : (int) $value;
+    }
+
+    public function setSocialTiktokFollowersAttribute($value)
+    {
+        $this->attributes['social_tiktok_followers'] = ($value === '' || $value === null) ? null : (int) $value;
+    }
+
+    public function setSocialXFollowersAttribute($value)
+    {
+        $this->attributes['social_x_followers'] = ($value === '' || $value === null) ? null : (int) $value;
     }
     
     private function convertStringToDate(?string $param)

@@ -45,6 +45,20 @@ return [
         'news_webhook' => env('MAKE_NEWS_WEBHOOK_URL'),
     ],
 
+    /*
+     * Meta Graph API (Instagram/Facebook). Usado pela página "Anuncie"
+     * para exibir seguidores, alcance, impressões e views de Reels/Stories.
+     * Sem token/IDs configurados o serviço retorna vazio e a página apenas
+     * esconde os blocos sociais (nunca quebra).
+     */
+    'meta' => [
+        'graph_version' => env('META_GRAPH_VERSION', 'v23.0'),
+        'access_token' => env('META_ACCESS_TOKEN'),
+        'instagram_user_id' => env('META_INSTAGRAM_USER_ID'),
+        'facebook_page_id' => env('META_FACEBOOK_PAGE_ID'),
+        'cache_minutes' => env('META_CACHE_MINUTES', 60),
+    ],
+
     'cetesb' => [
         'query_url' => env('CETESB_QUERY'),
     ],

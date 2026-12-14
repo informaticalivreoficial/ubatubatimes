@@ -31,6 +31,7 @@ use App\Livewire\Dashboard\Vendas\AdContractIndex;
 use App\Livewire\Dashboard\Vendas\AdForm;
 use App\Livewire\Dashboard\Vendas\AdIndex;
 use App\Livewire\Dashboard\Vendas\InvoiceIndex;
+use App\Livewire\Dashboard\Vendas\PlanIndex;
 
 // use App\Services\OndasService;
 // use App\Services\PrevisaoTempoService;
@@ -116,6 +117,7 @@ Route::group(['middleware' => ['auth', 'verified'], 'prefix' => 'admin'], functi
     Route::get('anuncios', AdIndex::class)->name('vendas.ads.index');
     Route::get('anuncios/create', AdForm::class)->name('vendas.ads.create');
     Route::get('anuncios/{ad}/edit', AdForm::class)->name('vendas.ads.edit');
+    Route::get('anuncios/formatos-e-precos', PlanIndex::class)->name('vendas.plans.index');
 
     Route::get('contratos', AdContractIndex::class)->name('vendas.contracts.index');
     Route::get('contratos/create', AdContractForm::class)->name('vendas.contracts.create');

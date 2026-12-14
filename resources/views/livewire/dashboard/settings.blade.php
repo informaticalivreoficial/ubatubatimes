@@ -302,6 +302,36 @@
                             </div>
                         </div>
                         <div class="col-sm-12">
+                            <div class="mb-2 mt-2">
+                                <p class="text-muted mb-0">
+                                    <i class="fas fa-circle-info mr-1"></i>
+                                    Instagram e Facebook são atualizados automaticamente pela Meta Graph API.
+                                    Preencha abaixo apenas as redes sem integração (usado na página Anuncie).
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4"> 
+                            <div class="form-group">
+                                <label class="labelforms"><b>Seguidores no YouTube:</b></label>
+                                <input type="number" min="0" step="1" class="form-control" placeholder="Ex.: 12000"
+                                    wire:model="configData.social_youtube_followers" id="social_youtube_followers">
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4"> 
+                            <div class="form-group">
+                                <label class="labelforms"><b>Seguidores no TikTok:</b></label>
+                                <input type="number" min="0" step="1" class="form-control" placeholder="Ex.: 8000"
+                                    wire:model="configData.social_tiktok_followers" id="social_tiktok_followers">
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6 col-lg-4"> 
+                            <div class="form-group">
+                                <label class="labelforms"><b>Seguidores no X/Twitter:</b></label>
+                                <input type="number" min="0" step="1" class="form-control" placeholder="Ex.: 3000"
+                                    wire:model="configData.social_x_followers" id="social_x_followers">
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
                             <div class="mb-6 prose max-w-none">  
                                 <hr class="h-px my-3 bg-gray-200 border-0 dark:bg-gray-700">                                  
                                 <h5 class="text-lg font-semibold text-gray-600">Google Maps::</h5>                                    
