@@ -200,7 +200,7 @@ class SiteController extends Controller
 
     public function categoria(Request $request, $slug)
     {
-        $categoria = CatPost::where('slug', '=', $slug)->first();
+        $categoria = CatPost::where('slug', '=', $slug)->firstOrFail();
 
         $type = ($categoria->type == 'noticia' ? 'Notícias' : 'Artigos');
 

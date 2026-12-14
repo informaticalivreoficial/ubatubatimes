@@ -10,33 +10,52 @@ class OndasService
 {
     public function get()
     {
-        $marine = Http::get('https://marine-api.open-meteo.com/v1/marine', [
-            'latitude'  => -23.433,
-            'longitude' => -45.083,
-            'hourly'    => 'wave_height,wave_direction',
-            'timezone'  => 'America/Sao_Paulo'
-        ])->json();
+        return Cache::remember('ondas_ubatuba', now()->addMinutes(30), function () {
+            try {
+                $marine = Http::timeout(8)->get('https://marine-api.open-meteo.com/v1/marine', [
+                    'latitude'  => -23.433,
+                    'longitude' => -45.083,
+                    'hourly'    => 'wave_height,wave_direction',
+                    'timezone'  => 'America/Sao_Paulo'
+                ])->json();
 
-        $weather = Http::get('https://api.open-meteo.com/v1/forecast', [
-            'latitude'  => -23.433,
-            'longitude' => -45.083,
-            'hourly'    => 'wind_speed_10m,wind_direction_10m',
-            'timezone'  => 'America/Sao_Paulo'
-        ])->json();
+                $weather = Http::timeout(8)->get('https://api.open-meteo.com/v1/forecast', [
+                    'latitude'  => -23.433,
+                    'longitude' => -45.083,
+                    'hourly'    => 'wind_speed_10m,wind_direction_10m',
+                    'timezone'  => 'America/Sao_Paulo'
+                ])->json();
 
-        $manha = $this->formatPeriodo($marine, $weather, 9);
-        $tarde = $this->formatPeriodo($marine, $weather, 15);
+                $manha = $this->formatPeriodo($marine, $weather, 9);
+                $tarde = $this->formatPeriodo($marine, $weather, 15);
 
-        return [
-            'manha'  => $manha,
-            'tarde'  => $tarde,
-            'resumo' => [
-                'geral' => $this->gerarResumo($marine, $weather),
-                'manha' => $this->resumo($manha),
-                'tarde' => $this->resumo($tarde),
-            ],
-            'mares' => $this->getMares(),
-        ];
+                return [
+                    'manha'  => $manha,
+                    'tarde'  => $tarde,
+                    'resumo' => [
+                        'geral' => $this->gerarResumo($marine, $weather),
+                        'manha' => $this->resumo($manha),
+                        'tarde' => $this->resumo($tarde),
+                    ],
+                    'mares' => $this->getMares(),
+                ];
+            } catch (\Throwable $e) {
+                \Log::warning('OndasService: falha ao consultar previsão', [
+                    'erro' => $e->getMessage(),
+                ]);
+
+                return [
+                    'manha'  => null,
+                    'tarde'  => null,
+                    'resumo' => [
+                        'geral' => 'Sem dados disponíveis no momento.',
+                        'manha' => 'Sem dados disponíveis.',
+                        'tarde' => 'Sem dados disponíveis.',
+                    ],
+                    'mares' => [],
+                ];
+            }
+        });
     }
 
     private function formatPeriodo($marine, $weather, $hour)
@@ -82,7 +101,7 @@ class OndasService
             }
 
             try {
-                $response = Http::withHeaders([
+                $response = Http::timeout(8)->withHeaders([
                     'X-API-Key' => $key,
                 ])->get('https://tidecheck.com/api/stations/nearest', [
                     'lat' => -23.433,
@@ -98,7 +117,7 @@ class OndasService
                 }
 
                 // 👇 segunda chamada usando o id da estação
-                $tides = Http::withHeaders([
+                $tides = Http::timeout(8)->withHeaders([
                     'X-API-Key' => $key,
                 ])->get("https://tidecheck.com/api/station/{$nearest['id']}/tides", [
                     'days' => 1,

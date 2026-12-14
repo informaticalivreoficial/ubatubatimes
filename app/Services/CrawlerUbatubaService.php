@@ -28,6 +28,12 @@ class CrawlerUbatubaService
 
     private const CATEGORY = 73;
 
+    /**
+     * Notícias mais antigas que isso são ignoradas para não publicar um lote
+     * retroativo caso o crawler fique fora do ar por alguns dias.
+     */
+    private const MAX_AGE_DAYS = 2;
+
     public function run(): void
     {
         $client = HttpClient::create([
@@ -42,7 +48,7 @@ class CrawlerUbatubaService
         try {
             $response = $client->request('GET', self::LISTING_URL);
             $crawler = new Crawler($response->getContent());
-            $items = $crawler->filter('.blog-items li');
+            $items = $crawler->filter('article.news-card');
 
             if ($items->count() === 0) {
                 Log::warning('CrawlerUbatuba: nenhuma notícia encontrada');
@@ -68,17 +74,24 @@ class CrawlerUbatubaService
 
     private function processItem(Crawler $item, HttpClientInterface $client, ImageManager $manager): void
     {
-        $titleNode = $item->filter('h4 a');
+        $titleNode = $item->filter('.nc-title');
+        $linkNode = $item->filter('a');
 
-        if ($titleNode->count() === 0) {
+        if ($titleNode->count() === 0 || $linkNode->count() === 0) {
             return;
         }
 
-        $title = trim($titleNode->text());
-        $link = $this->absoluteUrl($titleNode->attr('href'));
+        $title = trim($titleNode->first()->text());
+        $link = $this->absoluteUrl($linkNode->first()->attr('href'));
         $slug = Str::slug($title);
 
         if ($title === '' || $link === null) {
+            return;
+        }
+
+        $publishAt = $this->parsePublishDate($item);
+
+        if ($publishAt->lt(now()->subDays(self::MAX_AGE_DAYS)->startOfDay())) {
             return;
         }
 
@@ -101,7 +114,7 @@ class CrawlerUbatubaService
             'cat_pai' => self::CAT_PAI,
             'category' => self::CATEGORY,
             'status' => 1,
-            'publish_at' => $this->parsePublishDate($item),
+            'publish_at' => $publishAt,
         ]);
 
         $imageUrl = $this->extractListingImage($item);
@@ -119,7 +132,7 @@ class CrawlerUbatubaService
         try {
             $response = $client->request('GET', $link);
             $crawler = new Crawler($response->getContent());
-            $body = $crawler->filter('.article-body-wrap .body-text');
+            $body = $crawler->filter('.prose');
 
             if ($body->count() === 0) {
                 Log::warning('CrawlerUbatuba: conteúdo não encontrado', [
@@ -147,7 +160,7 @@ class CrawlerUbatubaService
 
     private function extractListingImage(Crawler $item): ?string
     {
-        $imgNode = $item->filter('figure img');
+        $imgNode = $item->filter('.nc-img img');
 
         if ($imgNode->count() === 0) {
             return null;
@@ -217,11 +230,27 @@ class CrawlerUbatubaService
 
     private function parsePublishDate(Crawler $item): Carbon
     {
-        $dateNode = $item->filter('.blog-item-details .date, .date.updated');
+        $dateNode = $item->filter('.nc-date');
 
         if ($dateNode->count() > 0) {
+            $raw = Str::lower(trim($dateNode->first()->text()));
+
+            $months = [
+                'jan' => 1, 'fev' => 2, 'mar' => 3, 'abr' => 4,
+                'mai' => 5, 'jun' => 6, 'jul' => 7, 'ago' => 8,
+                'set' => 9, 'out' => 10, 'nov' => 11, 'dez' => 12,
+            ];
+
+            if (preg_match('/(\d{1,2})\s+([a-z]{3,4})\.?\s+(\d{4})/u', $raw, $parts)) {
+                $month = $months[substr($parts[2], 0, 3)] ?? null;
+
+                if ($month !== null) {
+                    return Carbon::create((int) $parts[3], $month, (int) $parts[1])->startOfDay();
+                }
+            }
+
             try {
-                return Carbon::createFromFormat('d/m/Y', trim($dateNode->text()))->startOfDay();
+                return Carbon::createFromFormat('d/m/Y', trim($dateNode->first()->text()))->startOfDay();
             } catch (Throwable) {
                 // usa a data atual
             }
