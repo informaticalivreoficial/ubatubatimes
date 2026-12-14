@@ -4,6 +4,7 @@ namespace App\Livewire\Web\Email;
 
 use App\Mail\Web\ParceiroSend;
 use App\Models\Company;
+use App\Models\CompanyLead;
 use App\Services\TelegramService;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
@@ -68,6 +69,12 @@ class ContactCompanyForm extends Component
                 'Nome' => $payload['reply_name'],
                 'E-mail' => $payload['reply_email'],
                 'Mensagem' => $payload['mensagem'],
+            ]);
+
+            CompanyLead::create([
+                'company_id' => $this->empresa->id,
+                'type' => 'form',
+                'source' => 'empresa',
             ]);
 
             $this->reset(['nome', 'email', 'mensagem']);

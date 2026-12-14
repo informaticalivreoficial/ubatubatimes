@@ -43,6 +43,7 @@
                             <tr>
                                 <th>Logomarca</th>
                                 <th wire:click="sortBy('alias_name')">Nome Fantasia <i class="expandable-table-caret fas fa-caret-down fa-fw"></i></th>
+                                <th class="text-center">Plano</th>
                                 <th class="text-center">Faturas</th>
                                 <th class="text-center">Responsável</th>
                                 <th class="text-center">Views</th>
@@ -61,7 +62,21 @@
                                         @click="showModal = true; imageUrl = '{{ addslashes(url($company->getlogo())) }}'"
                                     />
                                 </td>
-                                <td>{{$company->alias_name}}</td>
+                                <td>
+                                    {{ $company->alias_name }}
+                                    @if ($company->isVerified())
+                                        <i class="fas fa-circle-check text-info" title="Empresa verificada"></i>
+                                    @endif
+                                </td>
+                                <td class="text-center">
+                                    @php $plan = $company->effectivePlan(); @endphp
+                                    <span class="badge {{ $plan && !$plan->isFree() ? 'badge-warning' : 'badge-secondary' }}">
+                                        {{ $plan?->name ?? 'Gratuito' }}
+                                    </span>
+                                    @if ($company->plan_expires_at && !$company->effectivePlan()?->isFree())
+                                        <div class="small text-muted">até {{ $company->plan_expires_at->format('d/m/Y') }}</div>
+                                    @endif
+                                </td>
                                 <td class="text-center">{{--  --}}</td>
                                 <td>{{$company->responsable_name}}</td>
                                 <td>{{$company->views ?? 0}}</td>

@@ -5,6 +5,7 @@ namespace App\Livewire\Dashboard\Companies;
 use App\Models\CatCompany;
 use App\Models\Company;
 use App\Models\CompanyGb;
+use App\Models\CompanyPlan;
 use App\Models\Config;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -65,6 +66,12 @@ class CompanyForm extends Component
     public ?string $guia      = '0';
     public ?string $client    = '0';
     public ?string $highlight = '0';
+    public $company_plan_id = null;
+    public ?string $plan_expires_at = null;
+    public ?string $verified = '0';
+    public ?string $opening_hours = null;
+    public ?string $video_url = null;
+    public $companyPlans = [];
     public ?string $facebook = null;
     public ?string $twitter = null;
     public ?string $instagram = null;
@@ -88,12 +95,22 @@ class CompanyForm extends Component
             'cell_phone' => 'required|string|min:14',
             'logo' => 'nullable|file|mimes:jpeg,jpg,png,webp|max:2048',
             'metaimg' => 'nullable|file|mimes:jpeg,jpg,png,webp|max:2048',
+            'company_plan_id' => 'nullable|exists:company_plans,id',
+            'plan_expires_at' => 'nullable|date',
+            'verified' => 'nullable|in:0,1',
+            'opening_hours' => 'nullable|string|max:255',
+            'video_url' => 'nullable|string|max:255',
         ];
     }    
 
     public function mount(Company $company)
     {
         $this->company = $company;
+
+        $this->companyPlans = CompanyPlan::query()
+            ->orderBy('sort_order')
+            ->orderBy('price')
+            ->get();
 
         // categorias principais
         $this->categories = CatCompany::whereNull('id_pai')
@@ -114,6 +131,8 @@ class CompanyForm extends Component
             $this->guia      = (string) (int) ($company->guia      ?? false);
             $this->client    = (string) (int) ($company->client    ?? false);
             $this->highlight = (string) (int) ($company->highlight ?? false);
+            $this->plan_expires_at = $company->plan_expires_at?->format('Y-m-d');
+            $this->verified = (string) (int) ($company->verified ?? false);
 
             // Metatags como array
             $this->metatags = is_string($company->metatags)
@@ -176,6 +195,13 @@ class CompanyForm extends Component
             'guia' => $this->guia ?? 0,
             'client' => $this->client ?? 0,
             'highlight' => $this->highlight ?? 0,
+            'company_plan_id' => $this->company_plan_id ?: null,
+            'plan_expires_at' => $this->plan_expires_at
+                ? \Carbon\Carbon::parse($this->plan_expires_at)->endOfDay()
+                : null,
+            'verified' => (bool) $this->verified,
+            'opening_hours' => $this->opening_hours ?: null,
+            'video_url' => $this->video_url ?: null,
 
             'url' => $this->url,
             'first_year' => $this->first_year,

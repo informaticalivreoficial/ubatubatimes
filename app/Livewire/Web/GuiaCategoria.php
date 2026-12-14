@@ -11,11 +11,15 @@ class GuiaCategoria extends Component
 {
     use WithPagination;
 
+    protected $paginationTheme = 'tailwind';
+
     public string $slug = '';
 
     public string $search = '';
 
     public ?string $subcategoryId = null;
+
+    public ?string $neighborhood = null;
 
     public string $sort = 'relevance';
 
@@ -24,6 +28,7 @@ class GuiaCategoria extends Component
     protected $queryString = [
         'search'        => ['except' => ''],
         'subcategoryId' => ['except' => ''],
+        'neighborhood'  => ['except' => ''],
         'sort'          => ['except' => 'relevance'],
     ];
 
@@ -32,7 +37,7 @@ class GuiaCategoria extends Component
         $this->slug = $slug;
         $this->categoria = CatCompany::where('slug', $slug)->active()->first();
 
-        abort_if(!$this->categoria, 404);
+        abort_if(! $this->categoria, 404);
     }
 
     public function updatingSearch(): void
@@ -45,8 +50,19 @@ class GuiaCategoria extends Component
         $this->resetPage();
     }
 
+    public function updatedNeighborhood(): void
+    {
+        $this->resetPage();
+    }
+
     public function updatingSort(): void
     {
+        $this->resetPage();
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'subcategoryId', 'neighborhood', 'sort']);
         $this->resetPage();
     }
 
@@ -57,50 +73,54 @@ class GuiaCategoria extends Component
             ->orderByRaw('LOWER(title)')
             ->get();
 
-        $term = "%{$this->search}%";
+        $neighborhoods = Company::query()
+            ->available()
+            ->where('category_id', $this->categoria->id)
+            ->whereNotNull('neighborhood')
+            ->where('neighborhood', '!=', '')
+            ->distinct()
+            ->orderBy('neighborhood')
+            ->pluck('neighborhood');
 
-        $empresas = Company::query()
+        $query = Company::query()
+            ->withPlanRanking()
             ->with([
+                'images',
                 'categoriaObject:id,slug,title',
                 'subcategoriaObject:id,slug,title',
+                'companyPlan',
             ])
-            ->available()
-            // Sem busca: filtra pela categoria atual
-            ->when(
-                empty($this->search),
-                fn ($q) => $q->where('category_id', $this->categoria->id)
-            )
-            // Com busca: pesquisa em TODAS as empresas
-            ->when($this->search, function ($q) use ($term) {
-                $q->where(function ($sub) use ($term) {
-                    $sub->where('alias_name', 'like', $term)
-                        ->orWhere('social_name', 'like', $term)
-                        ->orWhere('content', 'like', $term)
-                        ->orWhere('neighborhood', 'like', $term)
-                        ->orWhere('city', 'like', $term)
-                        ->orWhere('responsable_name', 'like', $term);
-                });
-            })
-            // Subcategoria filtra em ambos os cenários
-            ->when($this->subcategoryId, function ($q) {
-                $q->where('sub_category_id', $this->subcategoryId);
-            })
-            ->orderByRaw($this->sortSql())
-            ->paginate(12);
+            ->available();
+
+        // Sem busca: filtra pela categoria atual (pilar do guia)
+        if (empty($this->search)) {
+            $query->where('companies.category_id', $this->categoria->id);
+        } else {
+            $query->search($this->search);
+        }
+
+        // Subcategoria filtra em ambos os cenários
+        $query->when($this->subcategoryId, function ($q) {
+            $q->where('companies.sub_category_id', $this->subcategoryId);
+        });
+
+        $query->when($this->neighborhood, function ($q) {
+            $q->where('companies.neighborhood', $this->neighborhood);
+        });
+
+        match ($this->sort) {
+            'name' => $query->orderByRaw('LOWER(companies.alias_name) ASC'),
+            'views' => $query->orderByDesc('companies.views'),
+            'recent' => $query->orderByDesc('companies.created_at'),
+            default => $query->orderByCommercialRelevance(),
+        };
+
+        $empresas = $query->paginate(12);
 
         return view('web.livewire.guia-categoria', [
             'empresas'      => $empresas,
             'subcategories' => $subcategories,
+            'neighborhoods' => $neighborhoods,
         ]);
-    }
-
-    private function sortSql(): string
-    {
-        return match ($this->sort) {
-            'name'   => 'LOWER(alias_name) ASC',
-            'views'  => 'views DESC',
-            'recent' => 'created_at DESC',
-            default  => 'client DESC, views DESC',
-        };
     }
 }

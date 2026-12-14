@@ -18,6 +18,7 @@ class CatCompany extends Model
         'content',
         'slug',
         'tags',
+        'icon',
         'views',
         'type',
         'status',

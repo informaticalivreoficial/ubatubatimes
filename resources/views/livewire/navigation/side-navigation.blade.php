@@ -104,6 +104,12 @@
                                 <p>Categorias</p>
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a href="{{route('companies.plans.index')}}" class="nav-link {{ Route::is('companies.plans.index') ? 'active' : '' }}">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Planos do Guia</p>
+                            </a>
+                        </li>
                     </ul>
                 </li>
 

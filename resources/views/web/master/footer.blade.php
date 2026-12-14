@@ -98,6 +98,16 @@
                         </a>
                     </li>
                     <li>
+                        <a href="{{ route('web.guiaCadastrarEmpresa') }}" class="flex items-center gap-2 text-slate-400 transition hover:text-white">
+                            <i class="fa fa-angle-double-right text-xs" aria-hidden="true"></i> Cadastre sua empresa
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('web.guiaPlanos') }}" class="flex items-center gap-2 text-slate-400 transition hover:text-white">
+                            <i class="fa fa-angle-double-right text-xs" aria-hidden="true"></i> Planos para empresas
+                        </a>
+                    </li>
+                    <li>
                         <a href="{{ route('web.anunciar') }}" target="_blank" rel="noopener" class="flex items-center gap-2 text-slate-400 transition hover:text-white">
                             <i class="fa fa-angle-double-right text-xs" aria-hidden="true"></i> Anunciar
                         </a>

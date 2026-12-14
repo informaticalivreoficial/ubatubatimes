@@ -36,6 +36,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('posts:purge-deleted')->dailyAt('03:10')->withoutOverlapping();
         $schedule->command('app:clear-logs')->dailyAt('03:20')->withoutOverlapping();
         $schedule->command('cache:clear-thumbs')->dailyAt('03:30')->withoutOverlapping();
+        $schedule->command('companies:expirar-planos')->dailyAt('03:40')->withoutOverlapping();
         $schedule->command('boletim:postar')->dailyAt('07:00')->withoutOverlapping();
     }
 

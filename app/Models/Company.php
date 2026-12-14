@@ -32,6 +32,11 @@ class Company extends Model
         'metaimg',
         'caption_img_cover',
         'highlight',
+        'company_plan_id',
+        'plan_expires_at',
+        'verified',
+        'opening_hours',
+        'video_url',
 
         'magic_token',
         'magic_token_expires_at',
@@ -58,6 +63,8 @@ class Company extends Model
         'guia' => 'boolean',
         'magic_token_expires_at' => 'datetime',
         'highlight' => 'boolean',
+        'plan_expires_at' => 'datetime',
+        'verified' => 'boolean',
     ];
 
     protected static function boot()
@@ -107,6 +114,87 @@ class Company extends Model
     }
 
     /**
+     * Busca livre em nome, descrição, bairro, cidade e responsável.
+     */
+    public function scopeSearch($query, string $term)
+    {
+        $term = trim($term);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $like = '%' . $term . '%';
+
+        return $query->where(function ($sub) use ($like) {
+            $sub->where('alias_name', 'like', $like)
+                ->orWhere('social_name', 'like', $like)
+                ->orWhere('content', 'like', $like)
+                ->orWhere('neighborhood', 'like', $like)
+                ->orWhere('city', 'like', $like)
+                ->orWhere('metatags', 'like', $like)
+                ->orWhere('responsable_name', 'like', $like);
+        });
+    }
+
+    /**
+     * Empresas com prioridade (plano com destaque, flag manual ou cliente).
+     * Considera a validade do plano: plano vencido não dá destaque.
+     */
+    public function scopeFeatured($query)
+    {
+        return $query->where(function ($sub) {
+            $sub->where('highlight', true)
+                ->orWhere(function ($q) {
+                    $q->whereHas('companyPlan', fn ($plan) => $plan->where('featured', true)->where('active', true))
+                        ->where(function ($expiry) {
+                            $expiry->whereNull('plan_expires_at')
+                                ->orWhere('plan_expires_at', '>=', now());
+                        });
+                })
+                ->orWhere('client', true);
+        });
+    }
+
+    /**
+     * Empresas com plano de topo do hub/home (validade respeitada).
+     */
+    public function scopeTopHome($query)
+    {
+        return $query->whereHas('companyPlan', function ($plan) {
+            $plan->where('top_home', true)->where('active', true);
+        })->where(function ($expiry) {
+            $expiry->whereNull('plan_expires_at')
+                ->orWhere('plan_expires_at', '>=', now());
+        });
+    }
+
+    /**
+     * Ordena por relevância comercial: topo do hub > destaque > cliente > views.
+     * Requer o join com company_plans (ver scopeRankingJoin).
+     */
+    public function scopeOrderByCommercialRelevance($query)
+    {
+        return $query->orderByRaw(
+            "CASE
+                WHEN companies.plan_expires_at IS NOT NULL AND companies.plan_expires_at < ? THEN 0
+                WHEN COALESCE(company_plans.top_home, 0) = 1 THEN 4
+                WHEN COALESCE(company_plans.featured, 0) = 1 THEN 3
+                WHEN companies.highlight = 1 THEN 2
+                WHEN companies.client = 1 THEN 1
+                ELSE 0
+            END DESC",
+            [now()]
+        )->orderByDesc('companies.views');
+    }
+
+    public function scopeWithPlanRanking($query)
+    {
+        return $query->leftJoin('company_plans', 'company_plans.id', '=', 'companies.company_plan_id')
+            ->select('companies.*');
+    }
+
+    /**
      * Relationships
     */ 
     public function invoices()
@@ -127,6 +215,16 @@ class Company extends Model
     public function categoriaObject()
     {
         return $this->belongsTo(CatCompany::class, 'category_id');
+    }
+
+    public function companyPlan()
+    {
+        return $this->belongsTo(CompanyPlan::class, 'company_plan_id');
+    }
+
+    public function leads()
+    {
+        return $this->hasMany(CompanyLead::class, 'company_id');
     }
 
     public function subcategoriaObject()
@@ -327,5 +425,183 @@ class Company extends Model
             return null;
         }
         return str_replace(['.', '-', '/', '(', ')', ' '], '', $param);
+    }
+
+    /**
+     * Plano efetivo da empresa: considera a validade (plano vencido cai para o
+     * plano gratuito).
+     */
+    public function effectivePlan(): ?CompanyPlan
+    {
+        $plan = $this->relationLoaded('companyPlan')
+            ? $this->getRelation('companyPlan')
+            : $this->companyPlan;
+
+        if ($plan && $plan->exists) {
+            $expired = $this->plan_expires_at && $this->plan_expires_at->isPast()
+                && ! $plan->isFree();
+
+            if (! $expired) {
+                return $plan;
+            }
+        }
+
+        return self::freePlan();
+    }
+
+    public static function freePlan(): ?CompanyPlan
+    {
+        return \Illuminate\Support\Facades\Cache::remember(
+            'company_free_plan',
+            300,
+            fn () => CompanyPlan::where('period', 'free')->orderBy('sort_order')->first()
+                ?? CompanyPlan::where('price', 0)->orderBy('sort_order')->first()
+        );
+    }
+
+    public function hasActivePaidPlan(): bool
+    {
+        $plan = $this->effectivePlan();
+
+        return $plan !== null && ! $plan->isFree();
+    }
+
+    public function planLabel(): string
+    {
+        return $this->effectivePlan()?->name ?? 'Gratuito';
+    }
+
+    public function isFeatured(): bool
+    {
+        if ($this->highlight || $this->client) {
+            return true;
+        }
+
+        $plan = $this->effectivePlan();
+
+        return $plan !== null && ! $plan->isFree() && $plan->featured;
+    }
+
+    public function isTopHome(): bool
+    {
+        $plan = $this->effectivePlan();
+
+        return $plan !== null && ! $plan->isFree() && $plan->top_home;
+    }
+
+    public function isVerified(): bool
+    {
+        if ($this->verified) {
+            return true;
+        }
+
+        $plan = $this->effectivePlan();
+
+        return $plan !== null && ! $plan->isFree() && $plan->verified;
+    }
+
+    public function planExpiresAtLabel(): ?string
+    {
+        return $this->plan_expires_at?->format('d/m/Y');
+    }
+
+    /**
+     * Número bruto (somente dígitos) de um telefone/WhatsApp.
+     */
+    public function digits(string $field): string
+    {
+        $raw = $this->attributes[$field] ?? '';
+
+        return preg_replace('/\D/', '', (string) $raw);
+    }
+
+    public function whatsappNumber(): ?string
+    {
+        $digits = $this->digits('whatsapp') ?: $this->digits('cell_phone') ?: $this->digits('phone');
+
+        return $digits !== '' ? $digits : null;
+    }
+
+    public function whatsappLink(): ?string
+    {
+        $number = $this->whatsappNumber();
+
+        if (! $number) {
+            return null;
+        }
+
+        if (! str_starts_with($number, '55')) {
+            $number = '55' . $number;
+        }
+
+        $text = 'Olá! Vi a empresa ' . ($this->alias_name ?: '') . ' no Guia de Ubatuba e gostaria de mais informações.';
+
+        return 'https://wa.me/' . $number . '?text=' . rawurlencode($text);
+    }
+
+    public function phoneLink(): ?string
+    {
+        $digits = $this->digits('phone') ?: $this->digits('cell_phone');
+
+        if ($digits === '') {
+            return null;
+        }
+
+        return 'tel:+55' . $digits;
+    }
+
+    public function addressLine(): string
+    {
+        $parts = array_filter([
+            trim(($this->street ?? '') . ' ' . ($this->number ?? '')),
+            $this->complement,
+            $this->neighborhood,
+            $this->city,
+        ], fn ($part) => trim((string) $part) !== '');
+
+        return implode(', ', $parts);
+    }
+
+    /**
+     * Normaliza um link social (aceita URL, domínio ou @perfil do Instagram).
+     */
+    public function socialUrl(string $field): ?string
+    {
+        $value = trim((string) ($this->{$field} ?? ''));
+
+        if ($value === '') {
+            return null;
+        }
+
+        if (str_starts_with($value, '//')) {
+            return 'https:' . $value;
+        }
+
+        if (preg_match('#^https?://#i', $value)) {
+            return $value;
+        }
+
+        if (str_starts_with($value, '@')) {
+            return $field === 'instagram'
+                ? 'https://instagram.com/' . ltrim($value, '@')
+                : null;
+        }
+
+        if (str_contains($value, '.') && ! str_contains($value, ' ')) {
+            return 'https://' . $value;
+        }
+
+        return null;
+    }
+
+    public function mapsRouteUrl(): string
+    {
+        $query = $this->addressLine() ?: (($this->alias_name ?? '') . ', Ubatuba - SP');
+
+        if (! str_contains(strtolower($query), 'ubatuba')) {
+            $query .= ', Ubatuba - SP';
+        }
+
+        return 'https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode($query);
     }
 }

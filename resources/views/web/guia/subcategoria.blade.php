@@ -3,21 +3,19 @@
 @section('content')
 
 {{-- Breadcrumb --}}
-<div class="border-b border-slate-200 bg-slate-50 py-4">
+<div class="border-b border-slate-200 bg-slate-50 py-3">
     <div class="mx-auto max-w-7xl px-4">
         <ul class="flex flex-wrap items-center gap-2 text-sm text-slate-600">
-            <li>
-                <a href="{{ route('web.home') }}" class="hover:text-red-600 transition">Início</a>
-            </li>
+            <li><a href="{{ route('web.home') }}" class="transition hover:text-red-600">Início</a></li>
             <li class="flex items-center gap-2">
                 <i class="fa-solid fa-chevron-right text-xs text-slate-400" aria-hidden="true"></i>
-                <a href="{{ route('web.guiaUbatuba') }}" class="hover:text-red-600 transition">Guia</a>
+                <a href="{{ route('web.guiaUbatuba') }}" class="transition hover:text-red-600">Guia</a>
             </li>
 
             @if ($subcategoria->parent)
                 <li class="flex items-center gap-2">
                     <i class="fa-solid fa-chevron-right text-xs text-slate-400" aria-hidden="true"></i>
-                    <a href="{{ route('web.guiaCategoria', $subcategoria->parent->slug) }}" class="hover:text-red-600 transition">
+                    <a href="{{ route('web.guiaCategoria', $subcategoria->parent->slug) }}" class="transition hover:text-red-600">
                         {{ $subcategoria->parent->title }}
                     </a>
                 </li>
@@ -25,70 +23,50 @@
 
             <li class="flex items-center gap-2">
                 <i class="fa-solid fa-chevron-right text-xs text-slate-400" aria-hidden="true"></i>
-                <span class="text-slate-800 font-medium">{{ $subcategoria->title }}</span>
+                <span class="font-medium text-slate-800">{{ $subcategoria->title }}</span>
             </li>
         </ul>
     </div>
 </div>
 
-<section class="bg-slate-50 py-10">
+<section class="bg-slate-50 py-8">
     <div class="mx-auto max-w-7xl px-4">
+        <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-extrabold text-slate-900 sm:text-3xl">{{ $subcategoria->title }}</h1>
+                @if ($subcategoria->content)
+                    <p class="mt-1 max-w-2xl text-sm text-slate-500">{{ strip_tags($subcategoria->content) }}</p>
+                @endif
+                <p class="mt-1 text-xs font-semibold text-slate-400">
+                    {{ $empresas->total() }} {{ $empresas->total() === 1 ? 'empresa encontrada' : 'empresas encontradas' }}
+                </p>
+            </div>
+            <a href="{{ route('web.guiaCadastrarEmpresa') }}"
+               class="inline-flex w-fit items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-red-700">
+                <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
+                Cadastrar empresa grátis
+            </a>
+        </div>
 
-        {{-- Título --}}
-        <h1 class="mb-6 text-2xl font-bold text-slate-800">
-            {{ $subcategoria->title }}
-        </h1>
-
-        {{-- Lista --}}
         @if ($empresas->isNotEmpty())
-
-            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($empresas as $empresa)
-
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md">
-
-                        {{-- Logo --}}
-                        <a href="{{ route('web.guiaEmpresa', $empresa->slug) }}" class="block">
-                            <img
-                                src="{{ $empresa->getlogo() }}"
-                                alt="{{ $empresa->alias_name }}"
-                                class="mb-3 h-32 w-full object-contain"
-                            >
-                        </a>
-
-                        {{-- Nome --}}
-                        <h2 class="mb-1 text-sm font-semibold text-red-700">
-                            <a href="{{ route('web.guiaEmpresa', $empresa->slug) }}" class="hover:text-red-800">
-                                {{ $empresa->alias_name }}
-                            </a>
-                        </h2>
-
-                        {{-- Descrição --}}
-                        <a href="{{ route('web.guiaEmpresa', $empresa->slug) }}" class="block text-xs leading-snug text-slate-600">
-                            {!! Words($empresa->content, 14) !!}
-                        </a>
-
-                    </div>
-
+                    <x-guia.company-card :company="$empresa" source="subcategoria" />
                 @endforeach
-
             </div>
 
-            {{-- Paginação --}}
             <div class="mt-8">
                 {{ $empresas->links() }}
             </div>
-
         @else
-
-            <div class="flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-16 text-center">
+            <div class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-16 text-center">
                 <i class="fa-solid fa-shop-slash text-3xl text-slate-300" aria-hidden="true"></i>
-                <p class="text-sm text-slate-500">Nenhuma empresa encontrada nesta subcategoria.</p>
+                <p class="text-sm font-semibold text-slate-600">Nenhuma empresa encontrada nesta subcategoria.</p>
+                <a href="{{ route('web.guiaCadastrarEmpresa') }}" class="text-sm font-bold text-red-600 hover:underline">
+                    Seja a primeira empresa desta categoria
+                </a>
             </div>
-
         @endif
-
     </div>
 </section>
 @endsection

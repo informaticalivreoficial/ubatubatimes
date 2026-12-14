@@ -11,6 +11,7 @@ use App\Livewire\Auth\Register;
 use App\Livewire\Dashboard\Companies\CatCompanies;
 use App\Livewire\Dashboard\Companies\Companies;
 use App\Livewire\Dashboard\Companies\CompanyForm;
+use App\Livewire\Dashboard\Companies\CompanyPlanIndex;
 use App\Livewire\Dashboard\Dashboard;
 use App\Livewire\Dashboard\Menu\Index;
 use App\Livewire\Dashboard\NotificationsList;
@@ -49,11 +50,15 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
     Route::get('/condicao-das-praias', [SiteController::class, 'balneabilidade'])->name('balneabilidade');
     Route::get('/anunciar', [SiteController::class, 'anunciar'])->name('anunciar');
 
-    // //****************************** Guia ******************************/
+    // //****************************** Guia / Ecossistema Comercial ******************************/
     Route::get('/guia-ubatuba', [GuiaController::class, 'guiaUbatuba'])->name('guiaUbatuba');
-    Route::get('/guia-ubatuba/{slug}', [GuiaController::class, 'guiaEmpresa'])->name('guiaEmpresa');
+    Route::get('/guia-ubatuba/buscar', [GuiaController::class, 'buscar'])->name('guiaBuscar');
+    Route::get('/guia-ubatuba/planos', [GuiaController::class, 'planos'])->name('guiaPlanos');
+    Route::get('/guia-ubatuba/cadastrar-empresa', [GuiaController::class, 'cadastrarEmpresa'])->name('guiaCadastrarEmpresa');
     Route::get('/guia-ubatuba/categoria/{slug}', [GuiaController::class, 'guiaCategoria'])->name('guiaCategoria');
     Route::get('/guia-ubatuba/categoria/subcategoria/{slug}', [GuiaController::class, 'guiaSubCategoria'])->name('guiaSubCategoria');
+    Route::get('/guia-ubatuba/empresa/{slug}/contato/{type}', [GuiaController::class, 'contato'])->name('guiaContato');
+    Route::get('/guia-ubatuba/{slug}', [GuiaController::class, 'guiaEmpresa'])->name('guiaEmpresa');
     Route::get('/sendEmailEmpresa', [GuiaController::class, 'sendEmailEmpresa'])->name('sendEmailEmpresa');
     
     Route::get('/blog/artigo/{slug}', [SiteController::class, 'artigo'])->name('blog.artigo');
@@ -95,6 +100,7 @@ Route::group(['middleware' => ['auth', 'verified'], 'prefix' => 'admin'], functi
     Route::get('empresas/cadastrar-empresa', CompanyForm::class)->name('companies.create');
     Route::get('empresas/{company}/editar-empresa', CompanyForm::class)->name('companies.edit');
     Route::get('empresas/categorias', CatCompanies::class)->name('companies.categories.index'); 
+    Route::get('empresas/planos', CompanyPlanIndex::class)->name('companies.plans.index');
 
     //*********************** Usuários **********************************************/
     Route::get('usuarios/clientes', Users::class)->name('users.index');

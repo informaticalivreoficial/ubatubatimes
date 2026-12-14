@@ -61,6 +61,8 @@
     @stack('styles')
 
 	@vite(['resources/css/app.css', 'resources/js/front.js'])
+
+    @stack('head')
 	
 </head>
 

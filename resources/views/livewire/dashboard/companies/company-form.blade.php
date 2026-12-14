@@ -129,6 +129,57 @@
                         </div>
                     </div>
 
+                    {{-- Plano comercial do Guia --}}
+                    <div class="row mb-1">
+                        <div class="col-12">
+                            <hr class="mt-1 mb-2">
+                            <h6 class="text-muted mb-2"><i class="fas fa-layer-group mr-1"></i> Plano e destaque no Guia</h6>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label class="labelforms"><b>Plano:</b></label>
+                                <select class="form-control" wire:model="company_plan_id">
+                                    <option value="">— Selecione —</option>
+                                    @foreach ($companyPlans as $plan)
+                                        <option value="{{ $plan->id }}">{{ $plan->name }} ({{ $plan->price_label }})</option>
+                                    @endforeach
+                                </select>
+                                <small class="text-muted">Define selo, prioridade e relatório de contatos.</small>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label class="labelforms"><b>Validade do plano:</b></label>
+                                <input type="date" class="form-control @error('plan_expires_at') is-invalid @enderror" wire:model="plan_expires_at">
+                                @error('plan_expires_at')
+                                    <span class="error erro-feedback">{{ $message }}</span>
+                                @enderror
+                                <small class="text-muted">Após a data a empresa volta ao plano gratuito.</small>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label class="labelforms"><b>Verificado?</b></label>
+                                <select class="form-control" wire:model="verified">
+                                    <option value="1">Sim</option>
+                                    <option value="0">Não</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-8">
+                            <div class="form-group">
+                                <label class="labelforms"><b>Horário de funcionamento:</b></label>
+                                <input class="form-control" placeholder="Ex.: Ter a Dom, 11h às 23h" wire:model="opening_hours">
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label class="labelforms"><b>Vídeo (URL YouTube/Vimeo):</b></label>
+                                <input class="form-control" placeholder="https://youtu.be/..." wire:model="video_url">
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row mb-3">  
                         <div class="col-12 col-sm-6 col-md-3 col-lg-4">
                             <div class="form-group">
