@@ -131,12 +131,7 @@ class Post extends Model
 
     public function cover()
     {
-        // Reaproveita a relação já carregada (evita N+1 no feed e listagens).
-        $images = $this->relationLoaded('images')
-            ? $this->getRelation('images')
-            : $this->images()->get();
-
-        $cover = $images->where('cover', 1)->first() ?? $images->first();
+        $cover = $this->coverImage();
 
         if (!$cover || empty($cover->path)) {
             return asset('theme/images/image.jpg');
@@ -145,19 +140,44 @@ class Post extends Model
         return Cropper::thumb($cover['path'], 720, 480);
     }    
 
-    public function nocover()
+    /**
+     * URL da capa sem gerar thumbnail e sem checar o disco: usada em páginas
+     * que só precisam exibir a imagem já enviada (ex.: mídia kit).
+     */
+    public function coverUrl()
     {
-        $images = $this->images();
+        $cover = $this->coverImage();
 
-        // Pega capa, se não existir usa a primeira imagem
-        $cover = $images->where('cover', 1)->first(['path'])
-            ?? $images->first(['path']);
-
-        if (empty($cover['path']) || !Storage::disk()->exists($cover['path'])) {
+        if (!$cover || empty($cover->path)) {
             return asset('theme/images/image.jpg');
         }
-        
-        return Storage::url($cover['path']);
+
+        return Storage::url($cover->path);
+    }
+
+    /**
+     * Imagem de capa (flag cover=1) ou, na falta dela, a primeira imagem.
+     */
+    protected function coverImage(): ?PostGb
+    {
+        // Reaproveita a relação já carregada (evita N+1 no feed e listagens).
+        $images = $this->relationLoaded('images')
+            ? $this->getRelation('images')
+            : $this->images()->get();
+
+        return $images->where('cover', 1)->first() ?? $images->first();
+    }
+
+    public function nocover()
+    {
+        // Reaproveita a relação já carregada e não gera thumbnail.
+        $cover = $this->coverImage();
+
+        if (!$cover || !Storage::disk()->exists($cover->path)) {
+            return asset('theme/images/image.jpg');
+        }
+
+        return Storage::url($cover->path);
     }  
 
     public function setPublishAtAttribute($value)

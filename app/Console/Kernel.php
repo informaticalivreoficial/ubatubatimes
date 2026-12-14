@@ -29,6 +29,9 @@ class Kernel extends ConsoleKernel
             $schedule->command($crawler)->everyThirtyMinutes()->withoutOverlapping();
         }
 
+        // Mantém o mídia kit cacheado: a página nunca espera GA4/Meta Graph.
+        $schedule->command('midia-kit:aquecer')->everyThirtyMinutes()->withoutOverlapping();
+
         $schedule->command('posts:clean-old')->dailyAt('03:00')->withoutOverlapping();
         $schedule->command('posts:purge-deleted')->dailyAt('03:10')->withoutOverlapping();
         $schedule->command('app:clear-logs')->dailyAt('03:20')->withoutOverlapping();
