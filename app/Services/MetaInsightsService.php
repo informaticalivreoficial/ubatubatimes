@@ -20,6 +20,12 @@ class MetaInsightsService
     private const TIMEOUT = 12;
 
     /**
+     * ID do Instagram resolvido a partir da página quando o configurado
+     * estiver ausente ou inválido.
+     */
+    private ?string $instagramUserIdOverride = null;
+
+    /**
      * Resumo pronto para a view, com cache para não estourar a cota da API
      * a cada visita na página.
      *
@@ -108,21 +114,44 @@ class MetaInsightsService
      */
     private function instagramProfile(): ?array
     {
-        if ($this->instagramUserId() === '') {
+        $id = $this->instagramUserId();
+
+        if ($id !== '') {
+            $payload = $this->request("/{$id}", [
+                'fields' => 'followers_count,media_count',
+            ]);
+
+            if ($payload !== null && isset($payload['followers_count'])) {
+                return [
+                    'followers' => (int) $payload['followers_count'],
+                    'media' => isset($payload['media_count']) ? (int) $payload['media_count'] : null,
+                ];
+            }
+        }
+
+        // A página expõe a conta profissional do Instagram vinculada a ela.
+        // Isso evita quebrar quando META_INSTAGRAM_USER_ID está vazio ou errado.
+        $pageId = $this->facebookPageId();
+
+        if ($pageId === '') {
             return null;
         }
 
-        $payload = $this->request("/{$this->instagramUserId()}", [
-            'fields' => 'followers_count,media_count',
+        $page = $this->request("/{$pageId}", [
+            'fields' => 'instagram_business_account{id,username,followers_count,media_count}',
         ]);
 
-        if ($payload === null) {
+        $instagram = $page['instagram_business_account'] ?? null;
+
+        if (! is_array($instagram) || empty($instagram['id'])) {
             return null;
         }
 
+        $this->instagramUserIdOverride = (string) $instagram['id'];
+
         return [
-            'followers' => isset($payload['followers_count']) ? (int) $payload['followers_count'] : null,
-            'media' => isset($payload['media_count']) ? (int) $payload['media_count'] : null,
+            'followers' => isset($instagram['followers_count']) ? (int) $instagram['followers_count'] : null,
+            'media' => isset($instagram['media_count']) ? (int) $instagram['media_count'] : null,
         ];
     }
 
@@ -408,7 +437,7 @@ class MetaInsightsService
 
     private function instagramUserId(): string
     {
-        return (string) config('services.meta.instagram_user_id');
+        return $this->instagramUserIdOverride ?? (string) config('services.meta.instagram_user_id');
     }
 
     private function facebookPageId(): string

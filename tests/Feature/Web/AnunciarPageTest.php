@@ -177,6 +177,46 @@ class AnunciarPageTest extends TestCase
         Http::assertSent(fn ($request) => str_contains($request->url(), 'graph.facebook.com/v23.0/123'));
     }
 
+    public function test_instagram_id_invalido_e_resolvido_pela_pagina(): void
+    {
+        $this->createConfig();
+
+        $this->fakeAnalytics();
+
+        config([
+            'services.meta.graph_version' => 'v23.0',
+            'services.meta.access_token' => 'token-de-teste',
+            'services.meta.instagram_user_id' => '999',
+            'services.meta.facebook_page_id' => '456',
+        ]);
+
+        Http::fake([
+            'graph.facebook.com/v23.0/999?*' => Http::response([
+                'error' => ['message' => '(#100) Tried accessing nonexisting field (followers_count)'],
+            ], 400),
+            'graph.facebook.com/v23.0/456?*' => Http::response([
+                'followers_count' => 211,
+                'fan_count' => 211,
+                'instagram_business_account' => [
+                    'id' => '17841403268748115',
+                    'username' => 'ubatubatimes',
+                    'followers_count' => 118,
+                    'media_count' => 2390,
+                ],
+            ]),
+            'graph.facebook.com/v23.0/17841403268748115/insights?*' => Http::response([
+                'data' => [],
+            ]),
+            'graph.facebook.com/v23.0/17841403268748115/media?*' => Http::response([
+                'data' => [],
+            ]),
+        ]);
+
+        $this->get('/anunciar')->assertOk();
+
+        Http::assertSent(fn ($request) => str_contains($request->url(), '/17841403268748115/insights'));
+    }
+
     public function test_pagina_anuncie_nao_quebra_quando_analytics_e_meta_estao_indisponiveis(): void
     {
         $this->createConfig();

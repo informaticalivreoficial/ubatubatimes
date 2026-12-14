@@ -124,7 +124,7 @@ class CrawlerUbatubaService
         }
 
         // Gera o card da notícia e envia ao Make para publicação no Instagram.
-        PostNoticiaInstagramJob::dispatch($post);
+        PostNoticiaInstagramJob::dispatch($post->id);
     }
 
     private function fetchContent(HttpClientInterface $client, string $link): ?string

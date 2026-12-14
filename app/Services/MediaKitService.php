@@ -291,7 +291,7 @@ class MediaKitService
             foreach ($rows as $row) {
                 $path = (string) ($row['pagePath'] ?? '');
 
-                if (! preg_match('#^/(?:noticia|blog/artigo)/([^/?#]+)/?#', $path, $matches)) {
+                if (! preg_match('~^/(?:noticia|blog/artigo)/([^/?#]+)/?~', $path, $matches)) {
                     continue;
                 }
 

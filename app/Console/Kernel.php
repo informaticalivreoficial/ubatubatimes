@@ -13,19 +13,27 @@ class Kernel extends ConsoleKernel
     
     protected function schedule(Schedule $schedule): void
     {
-	    $schedule->command('sitemap:generate')->everyMinute()->withoutOverlapping();
-        $schedule->command('app:noticiaubatuba')->everyMinute()->withoutOverlapping();            
-        $schedule->command('app:noticiacaragua')->everyMinute()->withoutOverlapping();                
-        //$schedule->command('app:noticiasaosebastiao')->everyMinute()->withoutOverlapping();                
-        $schedule->command('app:noticiailhabela')->everyMinute()->withoutOverlapping();      
-        $schedule->command('app:fundartubatuba')->everyMinute()->withoutOverlapping();   
-        $schedule->command('app:novatamoioscreate')->everyMinute()->withoutOverlapping();         
-        $schedule->command('app:noticia-pm-s-p-create')->everyMinute()->withoutOverlapping(); 
-        $schedule->command('posts:clean-old')->everyMinute()->withoutOverlapping();      
-        $schedule->command('posts:purge-deleted')->everyMinute()->withoutOverlapping();
-        $schedule->command('app:clear-logs')->everyMinute()->withoutOverlapping();        
-        $schedule->command('boletim:postar')->everyMinute()->withoutOverlapping();
-        $schedule->command('cache:clear-thumbs')->everyMinute()->withoutOverlapping();
+        // Os crawlers rodam a cada 30 minutos. A task do Coolify chama
+        // `schedule:run` nesse mesmo intervalo (as tarefas diárias usam
+        // withoutOverlapping e rodam uma única vez por dia).
+        $schedule->command('sitemap:generate')->hourly()->withoutOverlapping();
+
+        foreach ([
+            'app:noticiaubatuba',
+            'app:noticiacaragua',
+            'app:noticiailhabela',
+            'app:fundartubatuba',
+            'app:novatamoioscreate',
+            'app:noticia-pm-s-p-create',
+        ] as $crawler) {
+            $schedule->command($crawler)->everyThirtyMinutes()->withoutOverlapping();
+        }
+
+        $schedule->command('posts:clean-old')->dailyAt('03:00')->withoutOverlapping();
+        $schedule->command('posts:purge-deleted')->dailyAt('03:10')->withoutOverlapping();
+        $schedule->command('app:clear-logs')->dailyAt('03:20')->withoutOverlapping();
+        $schedule->command('cache:clear-thumbs')->dailyAt('03:30')->withoutOverlapping();
+        $schedule->command('boletim:postar')->dailyAt('07:00')->withoutOverlapping();
     }
 
     protected function commands()

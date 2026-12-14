@@ -119,7 +119,7 @@ class CrawlerPmspService
         $this->handleImage($node, $contentCrawler, $post);
 
         // Gera o card da notícia e envia ao Make para publicação no Instagram.
-        PostNoticiaInstagramJob::dispatch($post);
+        PostNoticiaInstagramJob::dispatch($post->id);
 
         Log::info('[CrawlerPMESP] ✓ Crawl finalizado com sucesso.');
     }

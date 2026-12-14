@@ -117,7 +117,7 @@ class CrawlerSaoSebastiaoService
         $this->handleImage($article, $post);
 
         // Gera o card da notícia e envia ao Make para publicação no Instagram.
-        PostNoticiaInstagramJob::dispatch($post);
+        PostNoticiaInstagramJob::dispatch($post->id);
     }
 
     private function getContent(Crawler $crawler): string
