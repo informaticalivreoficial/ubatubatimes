@@ -77,11 +77,12 @@
                                 Cadastrar grátis
                             </a>
                         @else
-                            <a href="{{ $whatsappLink ?? route('web.anunciar') }}" target="_blank" rel="noopener"
+                            <a href="{{ route('web.guiaContratarPlano', ['slug' => $plan->slug]) }}"
                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-red-700">
-                                <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
-                                Quero o plano {{ $plan->name }}
+                                <i class="fa-solid fa-qrcode text-base" aria-hidden="true"></i>
+                                Contratar {{ $plan->name }}
                             </a>
+                            <p class="mt-2 text-center text-[11px] text-slate-400">Pagamento via PIX • ativação automática</p>
                         @endif
                     </div>
                 </div>
@@ -107,7 +108,7 @@
                 <i class="fa-solid fa-file-invoice-dollar mt-0.5 text-sky-500" aria-hidden="true"></i>
                 <div>
                     <p class="text-sm font-bold text-slate-800">Sem fidelidade</p>
-                    <p class="mt-0.5 text-xs leading-relaxed text-slate-500">Pagamento recorrente por PIX/boleto. Cancele quando quiser e sua empresa volta ao plano gratuito.</p>
+                    <p class="mt-0.5 text-xs leading-relaxed text-slate-500">Pagamento via PIX a cada ciclo, com cobrança automática antes de vencer. Cancele quando quiser e sua empresa volta ao plano gratuito.</p>
                 </div>
             </div>
         </div>

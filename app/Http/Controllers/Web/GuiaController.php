@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\CatCompany;
 use App\Models\Company;
+use App\Models\Invoice;
 use App\Models\CompanyLead;
 use App\Models\CompanyPlan;
 use App\Models\Config;
+use App\Services\PlanPaymentService;
 use App\Support\Seo;
 use Illuminate\Http\Request;
 
@@ -275,6 +277,91 @@ class GuiaController extends Controller
             'head' => $head,
             'plans' => $plans,
             'whatsappLink' => $this->commercialWhatsappLink(),
+        ]);
+    }
+
+    /**
+     * Checkout de um plano pago (PIX via PagBank).
+     */
+    public function contratarPlano($slug)
+    {
+        $plan = CompanyPlan::query()
+            ->where('slug', $slug)
+            ->active()
+            ->firstOrFail();
+
+        if ($plan->isFree()) {
+            return redirect()->route('web.guiaCadastrarEmpresa');
+        }
+
+        $prefillCompany = null;
+
+        if (request()->filled('empresa')) {
+            $prefillCompany = Company::query()
+                ->where('slug', request()->query('empresa'))
+                ->available()
+                ->first();
+        }
+
+        $head = $this->seo->render(
+            'Contratar plano ' . $plan->name . ' - Guia de Ubatuba',
+            'Ative o plano ' . $plan->name . ' para sua empresa no Guia de Ubatuba com pagamento via PIX.',
+            route('web.guiaContratarPlano', ['slug' => $plan->slug]),
+            url(asset('frontend/assets/images/site-guia.png'))
+        );
+
+        return view('web.guia.contratar-plano', [
+            'head' => $head,
+            'plan' => $plan,
+            'prefillCompany' => $prefillCompany,
+        ]);
+    }
+
+    /**
+     * Página pública de pagamento PIX de uma fatura de plano (acesso pelo token).
+     */
+    public function pagamentoPlano($token, PlanPaymentService $payments)
+    {
+        $invoice = Invoice::query()
+            ->with(['company', 'companyPlan'])
+            ->where('public_token', $token)
+            ->firstOrFail();
+
+        if ($invoice->status === 'pending' && $invoice->expires_at && $invoice->expires_at->isPast()) {
+            $payments->expirePending($invoice);
+            $invoice->refresh()->load(['company', 'companyPlan']);
+        }
+
+        $head = $this->seo->render(
+            'Pagamento do plano ' . ($invoice->companyPlan?->name ?? '') . ' - Guia de Ubatuba',
+            'Finalize o pagamento via PIX para ativar o plano da sua empresa.',
+            route('web.guiaPagamento', ['token' => $token]),
+            url(asset('frontend/assets/images/site-guia.png'))
+        );
+
+        return view('web.guia.pagamento', [
+            'head' => $head,
+            'invoice' => $invoice,
+        ]);
+    }
+
+    /**
+     * Status da fatura (usado pelo polling da página de pagamento).
+     */
+    public function pagamentoPlanoStatus($token, PlanPaymentService $payments)
+    {
+        $invoice = Invoice::query()
+            ->where('public_token', $token)
+            ->firstOrFail();
+
+        if ($invoice->status === 'pending' && $invoice->expires_at && $invoice->expires_at->isPast()) {
+            $payments->expirePending($invoice);
+            $invoice->refresh();
+        }
+
+        return response()->json([
+            'status' => $invoice->status,
+            'paid' => $invoice->isPaid(),
         ]);
     }
 

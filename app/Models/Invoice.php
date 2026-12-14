@@ -12,6 +12,8 @@ class Invoice extends Model
     protected $fillable = [
         'company_id',
         'ad_contract_id',
+        'company_plan_id',
+        'plan_period',
         'amount',
         'due_date',
         'paid_at',
@@ -20,11 +22,19 @@ class Invoice extends Model
         'boleto_url',
         'pix_qrcode',
         'status',
+        'public_token',
+        'pagbank_order_id',
+        'pagbank_charge_id',
+        'pix_code',
+        'expires_at',
+        'is_renewal',
     ];
 
     protected $casts = [
         'due_date' => 'date',
         'paid_at' => 'datetime',
+        'expires_at' => 'datetime',
+        'is_renewal' => 'boolean',
         'amount' => 'decimal:2',
     ];
 
@@ -42,6 +52,11 @@ class Invoice extends Model
     public function contract()
     {
         return $this->belongsTo(AdContract::class, 'ad_contract_id');
+    }
+
+    public function companyPlan()
+    {
+        return $this->belongsTo(CompanyPlan::class, 'company_plan_id');
     }
 
     /*
@@ -69,6 +84,20 @@ class Invoice extends Model
     public function isExpired()
     {
         return $this->due_date < now() && !$this->isPaid();
+    }
+
+    public function isPlanInvoice(): bool
+    {
+        return $this->company_plan_id !== null;
+    }
+
+    public function paymentUrl(): ?string
+    {
+        if (! $this->public_token) {
+            return null;
+        }
+
+        return route('web.guiaPagamento', ['token' => $this->public_token]);
     }
 
     /*

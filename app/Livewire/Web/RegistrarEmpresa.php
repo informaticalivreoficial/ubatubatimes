@@ -4,7 +4,7 @@ namespace App\Livewire\Web;
 
 use App\Models\CatCompany;
 use App\Models\Company;
-use App\Services\TelegramService;
+use App\Services\EcosystemNotifier;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -169,15 +169,10 @@ class RegistrarEmpresa extends Component
         }
 
         try {
-            app(TelegramService::class)->notify('🏪 Nova empresa cadastrada no Guia', [
-                'Empresa' => $company->alias_name,
-                'Responsável' => $company->responsable_name,
-                'E-mail' => $company->email,
-                'WhatsApp' => $company->whatsapp,
-                'Status' => 'Pendente de aprovação',
-            ]);
+            app(EcosystemNotifier::class)->companyRegistered($company->fresh());
         } catch (Throwable $exception) {
-            Log::warning('RegistrarEmpresa: falha ao notificar Telegram', [
+            Log::warning('RegistrarEmpresa: falha ao notificar equipe/empresa', [
+                'company' => $company->id,
                 'erro' => $exception->getMessage(),
             ]);
         }

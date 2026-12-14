@@ -40,6 +40,17 @@ return [
         'sandbox' => env('PAGHIPER_SANDBOX', true),
     ],
 
+    /*
+     * PagBank - pagamentos PIX dos planos recorrentes do Guia.
+     * O webhook é validado com SHA-256 do token + payload bruto
+     * (header x-authenticity-token).
+     */
+    'pagbank' => [
+        'token' => env('PAGBANK_TOKEN'),
+        'sandbox' => env('PAGBANK_SANDBOX', true),
+        'webhook_url' => env('PAGBANK_WEBHOOK_URL'),
+    ],
+
     'make' => [
         'webhook' => env('MAKE_WEBHOOK_URL'),
         'news_webhook' => env('MAKE_NEWS_WEBHOOK_URL'),

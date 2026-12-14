@@ -54,6 +54,9 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
     Route::get('/guia-ubatuba', [GuiaController::class, 'guiaUbatuba'])->name('guiaUbatuba');
     Route::get('/guia-ubatuba/buscar', [GuiaController::class, 'buscar'])->name('guiaBuscar');
     Route::get('/guia-ubatuba/planos', [GuiaController::class, 'planos'])->name('guiaPlanos');
+    Route::get('/guia-ubatuba/planos/{slug}/contratar', [GuiaController::class, 'contratarPlano'])->name('guiaContratarPlano');
+    Route::get('/guia-ubatuba/plano/pagamento/{token}', [GuiaController::class, 'pagamentoPlano'])->name('guiaPagamento');
+    Route::get('/guia-ubatuba/plano/pagamento/{token}/status', [GuiaController::class, 'pagamentoPlanoStatus'])->name('guiaPagamentoStatus');
     Route::get('/guia-ubatuba/cadastrar-empresa', [GuiaController::class, 'cadastrarEmpresa'])->name('guiaCadastrarEmpresa');
     Route::get('/guia-ubatuba/categoria/{slug}', [GuiaController::class, 'guiaCategoria'])->name('guiaCategoria');
     Route::get('/guia-ubatuba/categoria/subcategoria/{slug}', [GuiaController::class, 'guiaSubCategoria'])->name('guiaSubCategoria');

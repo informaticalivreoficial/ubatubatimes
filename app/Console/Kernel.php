@@ -37,6 +37,8 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:clear-logs')->dailyAt('03:20')->withoutOverlapping();
         $schedule->command('cache:clear-thumbs')->dailyAt('03:30')->withoutOverlapping();
         $schedule->command('companies:expirar-planos')->dailyAt('03:40')->withoutOverlapping();
+        $schedule->command('companies:renovar-planos')->dailyAt('08:00')->withoutOverlapping();
+        $schedule->command('pagbank:conciliar')->everyThirtyMinutes()->withoutOverlapping();
         $schedule->command('boletim:postar')->dailyAt('07:00')->withoutOverlapping();
     }
 
