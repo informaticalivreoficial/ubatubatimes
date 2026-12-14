@@ -351,29 +351,29 @@
 				@endif
 			</div>
 
-			<div class="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-				<div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-					<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+			<div class="mt-6 grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[1.6fr_1fr]">
+				<div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+					<div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 						<h3 class="text-sm font-bold text-slate-700">Últimos 12 meses</h3>
-						<div class="flex items-center gap-4 text-xs font-semibold text-slate-500">
+						<div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-500">
 							<span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-red-500"></span> Páginas vistas</span>
 							<span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-slate-800"></span> Visitantes</span>
 						</div>
 					</div>
 
 					@if ($hasMonthly)
-						<div class="h-72">
-							<canvas id="trafficChart" aria-label="Gráfico de audiência dos últimos 12 meses" role="img"></canvas>
+						<div class="relative h-64 w-full min-w-0 sm:h-72">
+							<canvas id="trafficChart" class="block" aria-label="Gráfico de audiência dos últimos 12 meses" role="img"></canvas>
 						</div>
 					@else
-						<div class="flex h-72 flex-col items-center justify-center rounded-xl bg-slate-50 text-center">
+						<div class="flex h-64 flex-col items-center justify-center rounded-xl bg-slate-50 text-center sm:h-72">
 							<i class="fa-solid fa-chart-line text-3xl text-slate-300" aria-hidden="true"></i>
 							<p class="mt-3 text-sm font-semibold text-slate-500">Dados de audiência sendo consolidados</p>
 						</div>
 					@endif
 				</div>
 
-				<div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+				<div class="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
 					<h3 class="text-sm font-bold text-slate-700">Qualidade da audiência</h3>
 
 					<ul class="mt-4 space-y-4">
@@ -855,8 +855,9 @@
 				const labels = @json($monthly['labels']);
 				const users = @json($monthly['users']);
 				const pageViews = @json($monthly['pageViews']);
+				const smallScreen = () => window.matchMedia('(max-width: 640px)').matches;
 
-				new Chart(canvas, {
+				const chart = new Chart(canvas, {
 					data: {
 						labels: labels,
 						datasets: [
@@ -887,6 +888,7 @@
 					options: {
 						responsive: true,
 						maintainAspectRatio: false,
+						resizeDelay: 100,
 						interaction: {
 							mode: 'index',
 							intersect: false,
@@ -904,14 +906,22 @@
 						scales: {
 							x: {
 								grid: { display: false },
-								ticks: { color: '#94a3b8', font: { size: 11 } },
+								ticks: {
+									color: '#94a3b8',
+									autoSkip: true,
+									maxRotation: 0,
+									minRotation: 0,
+									maxTicksLimit: smallScreen() ? 6 : 12,
+									font: { size: smallScreen() ? 10 : 11 },
+								},
 							},
 							y: {
 								beginAtZero: true,
 								grid: { color: 'rgba(148, 163, 184, 0.18)' },
 								ticks: {
 									color: '#94a3b8',
-									font: { size: 11 },
+									maxTicksLimit: smallScreen() ? 5 : 8,
+									font: { size: smallScreen() ? 10 : 11 },
 									callback: function (value) {
 										return Number(value).toLocaleString('pt-BR');
 									},
@@ -920,6 +930,21 @@
 						},
 					},
 				});
+
+				// Ajusta rótulos e quantidade de marcas ao girar o celular ou
+				// redimensionar a janela.
+				const breakpoint = window.matchMedia('(max-width: 640px)');
+				const applyBreakpoint = function () {
+					const small = breakpoint.matches;
+
+					chart.options.scales.x.ticks.maxTicksLimit = small ? 6 : 12;
+					chart.options.scales.x.ticks.font.size = small ? 10 : 11;
+					chart.options.scales.y.ticks.maxTicksLimit = small ? 5 : 8;
+					chart.options.scales.y.ticks.font.size = small ? 10 : 11;
+					chart.update('none');
+				};
+
+				breakpoint.addEventListener('change', applyBreakpoint);
 			});
 		</script>
 	@endif
