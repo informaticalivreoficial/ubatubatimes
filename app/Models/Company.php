@@ -249,17 +249,21 @@ class Company extends Model
     */
     public function getlogo()
     {
-        if(empty($this->logo) || !Storage::disk()->exists($this->logo)) {
+        // Sem HEAD no R2: em listagens com dezenas de empresas a checagem de
+        // existência via rede estourava o tempo de execução do PHP-FPM.
+        if (empty($this->logo)) {
             return asset('theme/images/image.jpg');
-        } 
+        }
+
         return Storage::url($this->logo);
     }
 
     public function getmetaimg()
     {
-        if(empty($this->metaimg) || !Storage::disk()->exists($this->metaimg)) {
+        if (empty($this->metaimg)) {
             return url(asset('theme/images/image.jpg'));
-        } 
+        }
+
         return Storage::url($this->metaimg);
     }
 

@@ -67,15 +67,16 @@ class Config extends Model
     */    
     public function getmetaimg()
     {
-        if(empty($this->metaimg) || !Storage::disk()->exists($this->metaimg)) {
+        if (empty($this->metaimg)) {
             return url(asset('theme/images/image.jpg'));
-        } 
+        }
+
         return Storage::url($this->metaimg);
     }
     
     public function getlogo()
     {
-        if (empty($this->logo) || !Storage::disk()->exists($this->logo)) {
+        if (empty($this->logo)) {
             return asset('theme/images/image.jpg');
         }
 
@@ -93,9 +94,10 @@ class Config extends Model
     
     public function getfaveicon()
     {
-        if(empty($this->favicon) || !Storage::disk()->exists($this->favicon)) {
+        if (empty($this->favicon)) {
             return url(asset('theme/images/image.jpg'));
-        } 
+        }
+
         return Storage::url($this->favicon);
     }
     
@@ -109,17 +111,19 @@ class Config extends Model
     
     public function getheadersite()
     {
-        if(empty($this->imgheader) || !Storage::disk()->exists($this->imgheader)) {
+        if (empty($this->imgheader)) {
             return url(asset('theme/images/image.jpg'));
-        } 
+        }
+
         return Storage::url($this->imgheader);
     }
 
     public function getlogofooter()
     {
-        if(empty($this->logo_footer) || !Storage::disk()->exists($this->logo_footer)) {
+        if (empty($this->logo_footer)) {
             return url(asset('theme/images/image.jpg'));
-        } 
+        }
+
         return Storage::url($this->logo_footer);
     }
     
