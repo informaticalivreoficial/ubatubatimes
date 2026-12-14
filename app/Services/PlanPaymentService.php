@@ -40,6 +40,27 @@ class PlanPaymentService
             throw new RuntimeException('O pagamento online via PIX está indisponível no momento. Fale com o nosso comercial.');
         }
 
+        // Guarda o CPF/CNPJ informado no checkout (se ainda não houver) para
+        // que a renovação automática consiga gerar as próximas cobranças.
+        $taxDigits = preg_replace('/\D/', '', (string) ($customer['tax_id'] ?? ''));
+
+        if ($taxDigits !== '') {
+            $updates = [];
+
+            if (strlen($taxDigits) === 11 && empty($company->getRawOriginal('responsable_cpf'))) {
+                $updates['responsable_cpf'] = $taxDigits;
+            }
+
+            if (strlen($taxDigits) === 14 && empty($company->getRawOriginal('document_company'))) {
+                $updates['document_company'] = $taxDigits;
+            }
+
+            if ($updates !== []) {
+                $company->update($updates);
+                $company->refresh();
+            }
+        }
+
         // Renovação: o PIX vale até um dia depois do vencimento do plano para
         // não gerar cobranças duplicadas todos os dias enquanto não é pago.
         $expiresAt = $renewal && $company->plan_expires_at && $company->plan_expires_at->isFuture()

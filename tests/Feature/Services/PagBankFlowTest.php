@@ -119,7 +119,10 @@ class PagBankFlowTest extends TestCase
 
         config(['mail.contact_to' => 'admin@teste.com']);
 
-        $company = $this->createCompany();
+        $company = $this->createCompany([
+            'responsable_cpf' => null,
+            'document_company' => null,
+        ]);
         $plan = CompanyPlan::where('slug', 'destaque')->firstOrFail();
 
         config([
@@ -150,6 +153,7 @@ class PagBankFlowTest extends TestCase
         $this->assertSame('00020101021226850014br.gov.bcb.pix2563api-h.pagseguro.com/pix/v2/TESTE', $invoice->pix_code);
         $this->assertNotEmpty($invoice->public_token);
         $this->assertSame('ORDE_TESTE_invoice-' . $invoice->id, $invoice->pagbank_order_id);
+        $this->assertSame('12345678909', $company->fresh()->responsable_cpf);
 
         Http::assertSent(function ($request) use ($invoice) {
             if (! str_contains($request->url(), 'sandbox.api.pagseguro.com/orders')) {
