@@ -511,7 +511,7 @@ class MediaKitService
             'url' => $isNews
                 ? route('web.noticia', ['slug' => $post->slug])
                 : route('web.blog.artigo', ['slug' => $post->slug]),
-            'cover' => $post->cover(),
+            'cover' => $post->nocover(),
             'views' => $views,
             'fromAnalytics' => $fromAnalytics,
         ];

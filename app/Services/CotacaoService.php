@@ -11,7 +11,7 @@ class CotacaoService
     {
         return Cache::remember('cotacao_dolar', 300, function () {
             try {
-                $response = Http::get('https://economia.awesomeapi.com.br/json/USD-BRL/1');
+                $response = Http::timeout(5)->get('https://economia.awesomeapi.com.br/json/USD-BRL/1');
 
                 if (!$response->ok()) return null;
 
