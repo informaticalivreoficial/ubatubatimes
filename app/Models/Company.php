@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Auth\Authenticatable as AuthenticatableTrait;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-class Company extends Model
+class Company extends Model implements AuthenticatableContract
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, AuthenticatableTrait;
 
     protected $table = 'companies';
 
@@ -392,6 +394,14 @@ class Company extends Model
         return $this->magic_token === $token
             && $this->magic_token_expires_at
             && $this->magic_token_expires_at->isFuture();
+    }
+
+    public function clearMagicToken(): void
+    {
+        $this->update([
+            'magic_token' => null,
+            'magic_token_expires_at' => null,
+        ]);
     }
 
     public function setSlug()

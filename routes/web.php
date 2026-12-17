@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Web\{
     GuiaController,
+    PortalAuthController,
+    PortalController,
     RssFeedController,
     SiteController,
 };
@@ -63,6 +65,20 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
     Route::get('/guia-ubatuba/empresa/{slug}/contato/{type}', [GuiaController::class, 'contato'])->name('guiaContato');
     Route::get('/guia-ubatuba/{slug}', [GuiaController::class, 'guiaEmpresa'])->name('guiaEmpresa');
     Route::get('/sendEmailEmpresa', [GuiaController::class, 'sendEmailEmpresa'])->name('sendEmailEmpresa');
+
+    // //****************************** Área da empresa ******************************/
+    Route::prefix('minha-empresa')->name('portal.')->group(function () {
+        Route::get('entrar', [PortalAuthController::class, 'showLogin'])->name('login');
+        Route::get('entrar/{token}', [PortalAuthController::class, 'confirmMagicLink'])->name('login.confirm');
+        Route::post('entrar/{token}', [PortalAuthController::class, 'authenticateMagicLink'])
+            ->middleware('throttle:10,1')
+            ->name('login.authenticate');
+        Route::post('sair', [PortalAuthController::class, 'logout'])->name('logout');
+
+        Route::middleware('auth.company')->group(function () {
+            Route::get('/', [PortalController::class, 'dashboard'])->name('dashboard');
+        });
+    });
     
     Route::get('/blog/artigo/{slug}', [SiteController::class, 'artigo'])->name('blog.artigo');
     Route::get('/blog/categoria/{slug}', [SiteController::class, 'categoria'])->name('blog.categoria');
