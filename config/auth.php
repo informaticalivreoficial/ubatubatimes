@@ -41,7 +41,7 @@ return [
             'provider' => 'users',
         ],
 
-        // Área da empresa (Guia de Ubatuba): autenticação separada do /admin.
+        // Área do anunciante (Guia de Ubatuba): autenticação separada do /admin.
         'company' => [
             'driver' => 'session',
             'provider' => 'companies',

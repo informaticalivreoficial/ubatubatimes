@@ -66,7 +66,7 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
     Route::get('/guia-ubatuba/{slug}', [GuiaController::class, 'guiaEmpresa'])->name('guiaEmpresa');
     Route::get('/sendEmailEmpresa', [GuiaController::class, 'sendEmailEmpresa'])->name('sendEmailEmpresa');
 
-    // //****************************** Área da empresa ******************************/
+    // //****************************** Área do anunciante ******************************/
     Route::prefix('minha-empresa')->name('portal.')->group(function () {
         Route::get('entrar', [PortalAuthController::class, 'showLogin'])->name('login');
         Route::get('entrar/{token}', [PortalAuthController::class, 'confirmMagicLink'])->name('login.confirm');

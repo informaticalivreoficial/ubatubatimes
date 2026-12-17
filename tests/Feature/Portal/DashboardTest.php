@@ -56,6 +56,23 @@ class DashboardTest extends TestCase
         ], $attributes));
     }
 
+    public function test_menu_exclusivo_e_exibido_somente_com_itens_da_area_do_anunciante(): void
+    {
+        $company = $this->createCompany();
+
+        $this->actingAs($company, 'company')
+            ->get(route('web.portal.dashboard'))
+            ->assertOk()
+            ->assertSee('Menu da área do anunciante')
+            ->assertSee(route('web.portal.invoices'), false)
+            ->assertSee(route('web.portal.company'), false)
+            ->assertSee(route('web.portal.notifications'), false)
+            ->assertSee(route('web.portal.logout'), false)
+            ->assertSee('Área do anunciante')
+            ->assertDontSee('Boletim das Ondas')
+            ->assertDontSee('Previsão do Tempo');
+    }
+
     public function test_dashboard_exibe_plano_faturas_e_notificacoes_apenas_da_empresa_autenticada(): void
     {
         $freePlan = CompanyPlan::where('slug', 'gratuito')->firstOrFail();

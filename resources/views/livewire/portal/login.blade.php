@@ -8,7 +8,7 @@
                 <h2 class="mt-4 text-xl font-extrabold text-slate-900">Verifique seu e-mail</h2>
                 <p class="mt-2 text-sm leading-relaxed text-slate-600">
                     Se o e-mail informado estiver cadastrado como e-mail da empresa ou do responsável,
-                    enviaremos um link seguro para você entrar na área da sua empresa.
+                    enviaremos um link seguro para você entrar na área do anunciante.
                 </p>
                 <p class="mt-2 text-xs text-slate-400">
                     O link é válido por 15 minutos. Confira também a pasta de spam.
@@ -24,7 +24,7 @@
                 <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-2xl text-red-600">
                     <i class="fa-solid fa-store" aria-hidden="true"></i>
                 </span>
-                <h2 class="mt-4 text-xl font-extrabold text-slate-900">Área da empresa</h2>
+                <h2 class="mt-4 text-xl font-extrabold text-slate-900">Área do anunciante</h2>
                 <p class="mt-2 text-sm leading-relaxed text-slate-600">
                     Informe o e-mail cadastrado da empresa ou do responsável. Enviaremos um link seguro
                     para você acompanhar seu plano, faturas e dados do perfil no Guia de Ubatuba.

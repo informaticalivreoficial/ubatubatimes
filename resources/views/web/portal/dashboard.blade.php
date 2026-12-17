@@ -1,8 +1,7 @@
-@extends('web.master.master')
+@extends('web.portal.layout')
 
 @section('content')
 
-@include('web.portal.partials.nav')
 
 <section class="bg-slate-50 py-8 sm:py-10">
     <div class="mx-auto max-w-6xl px-4">

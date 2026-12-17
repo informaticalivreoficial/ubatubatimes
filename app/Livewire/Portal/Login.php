@@ -12,7 +12,7 @@ use Livewire\Component;
 use Throwable;
 
 /**
- * Login da área da empresa por link mágico: o e-mail precisa estar cadastrado
+ * Login da área do anunciante por link mágico: o e-mail precisa estar cadastrado
  * como e-mail da empresa ou do responsável. O link é enviado com validade de
  * 15 minutos e só autentica depois de confirmado na tela própria.
  */
@@ -58,14 +58,14 @@ class Login extends Component
 
             try {
                 Mail::to($email)->send(new EcosystemMail(
-                    'Seu acesso à área da empresa - Guia de Ubatuba',
-                    'Acesse a área da sua empresa',
+                    'Seu acesso à área do anunciante - Guia de Ubatuba',
+                    'Acesse a área do anunciante',
                     [
                         "Recebemos uma solicitação de acesso para {$company->alias_name}.",
                         'Clique no botão abaixo para confirmar o acesso. O link é válido por 15 minutos.',
                         'Se você não solicitou este acesso, ignore este e-mail.',
                     ],
-                    'Entrar na área da empresa',
+                    'Entrar na área do anunciante',
                     $url,
                     'Olá!'
                 ));

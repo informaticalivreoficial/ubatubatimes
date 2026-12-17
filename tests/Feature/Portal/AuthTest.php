@@ -47,7 +47,8 @@ class AuthTest extends TestCase
     {
         $this->get(route('web.portal.login'))
             ->assertOk()
-            ->assertSee('Área da empresa')
+            ->assertSee('Área do anunciante')
+            ->assertSee('Menu da área do anunciante')
             ->assertSeeLivewire(Login::class);
     }
 

@@ -1,4 +1,4 @@
-@extends('web.master.master')
+@extends('web.portal.layout')
 
 @section('content')
 
@@ -10,7 +10,7 @@
             </span>
             <h1 class="mt-4 text-xl font-extrabold text-slate-900">Entrar como {{ $company->alias_name }}</h1>
             <p class="mt-2 text-sm leading-relaxed text-slate-600">
-                Confirme para acessar a área da sua empresa. Este link só pode ser usado uma vez.
+                Confirme para acessar a área do anunciante. Este link só pode ser usado uma vez.
             </p>
 
             <form method="POST" action="{{ route('web.portal.login.authenticate', ['token' => $token]) }}" class="mt-6">
@@ -18,7 +18,7 @@
                 <button type="submit"
                         class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-red-700">
                     <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
-                    Entrar na área da empresa
+                    Entrar na área do anunciante
                 </button>
             </form>
 

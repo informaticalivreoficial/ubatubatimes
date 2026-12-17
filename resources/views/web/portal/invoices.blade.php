@@ -1,14 +1,13 @@
-@extends('web.master.master')
+@extends('web.portal.layout')
 
 @section('content')
 
-@include('web.portal.partials.nav')
 
 <section class="bg-slate-50 py-8 sm:py-10">
     <div class="mx-auto max-w-6xl px-4">
         <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-red-600">Área da empresa</p>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-red-600">Área do anunciante</p>
                 <h1 class="mt-1 text-2xl font-extrabold text-slate-900">Faturas e pagamentos</h1>
                 <p class="mt-1 text-sm text-slate-600">Cobranças do plano do Guia e dos seus anúncios.</p>
             </div>

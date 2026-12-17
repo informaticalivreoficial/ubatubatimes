@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Protege as páginas da área da empresa (/minha-empresa), que usa o guard
+ * Protege as páginas da área do anunciante (/minha-empresa), que usa o guard
  * "company" separado do guard "web" do painel administrativo.
  */
 class AuthenticateCompany

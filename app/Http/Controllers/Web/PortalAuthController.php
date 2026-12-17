@@ -12,7 +12,7 @@ use Throwable;
 class PortalAuthController extends Controller
 {
     /**
-     * Formulário de acesso da área da empresa.
+     * Formulário de acesso da área do anunciante.
      */
     public function showLogin()
     {
@@ -22,8 +22,8 @@ class PortalAuthController extends Controller
 
         return view('web.portal.login', [
             'head' => (new Seo())->render(
-                'Área da empresa - Guia de Ubatuba',
-                'Acesse a área da sua empresa no Guia de Ubatuba para acompanhar plano, faturas e dados do perfil.',
+                'Área do anunciante - Guia de Ubatuba',
+                'Acesse a área do anunciante no Guia de Ubatuba para acompanhar plano, faturas e dados do perfil.',
                 route('web.portal.login'),
                 url(asset('frontend/assets/images/site-guia.png'))
             ),
@@ -48,8 +48,8 @@ class PortalAuthController extends Controller
             'company' => $company,
             'token' => $token,
             'head' => (new Seo())->render(
-                'Entrar na área da empresa - Guia de Ubatuba',
-                'Confirme o acesso à área da empresa no Guia de Ubatuba.',
+                'Entrar na área do anunciante - Guia de Ubatuba',
+                'Confirme o acesso à área do anunciante no Guia de Ubatuba.',
                 route('web.portal.login'),
                 url(asset('frontend/assets/images/site-guia.png'))
             ),
@@ -87,7 +87,7 @@ class PortalAuthController extends Controller
 
         return redirect()
             ->route('web.portal.login')
-            ->with('status', 'Você saiu da área da empresa com segurança.');
+            ->with('status', 'Você saiu da área do anunciante com segurança.');
     }
 
     private function findCompanyByToken(string $token)

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Auth;
 class PortalController extends Controller
 {
     /**
-     * Visão geral da área da empresa: plano, status, faturas e notificações.
+     * Visão geral da área do anunciante: plano, status, faturas e notificações.
      */
     public function dashboard()
     {
@@ -71,7 +71,7 @@ class PortalController extends Controller
             'company' => $company,
             'invoices' => $invoices,
             'head' => $this->head(
-                'Faturas - Área da empresa - Guia de Ubatuba',
+                'Faturas - Área do anunciante - Guia de Ubatuba',
                 'Histórico de faturas e pagamentos da sua empresa no Guia de Ubatuba.',
                 route('web.portal.invoices')
             ),
@@ -92,7 +92,7 @@ class PortalController extends Controller
         return view('web.portal.company', [
             'company' => $company,
             'head' => $this->head(
-                'Meus dados - Área da empresa - Guia de Ubatuba',
+                'Meus dados - Área do anunciante - Guia de Ubatuba',
                 'Atualize os dados de contato, endereço e apresentação da sua empresa no Guia de Ubatuba.',
                 route('web.portal.company')
             ),
@@ -109,7 +109,7 @@ class PortalController extends Controller
         return view('web.portal.notifications', [
             'company' => $company,
             'head' => $this->head(
-                'Notificações - Área da empresa - Guia de Ubatuba',
+                'Notificações - Área do anunciante - Guia de Ubatuba',
                 'Notificações sobre plano, pagamentos e cadastro da sua empresa no Guia de Ubatuba.',
                 route('web.portal.notifications')
             ),

@@ -1,6 +1,6 @@
 <footer id="footer" class="bg-slate-900 text-slate-300">
     <div class="mx-auto max-w-7xl px-4 py-12">
-        <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-2">
 
             {{-- Quem Somos --}}
             <div>
@@ -104,7 +104,7 @@
                     </li>
                     <li>
                         <a href="{{ route('web.portal.login') }}" class="flex items-center gap-2 text-slate-400 transition hover:text-white">
-                            <i class="fa fa-angle-double-right text-xs" aria-hidden="true"></i> Área da empresa
+                            <i class="fa fa-angle-double-right text-xs" aria-hidden="true"></i> Área do anunciante
                         </a>
                     </li>
                     <li>
@@ -163,13 +163,6 @@
                         </button>
                     </li>
                 </ul>
-            </div>
-
-            {{-- Instagram Posts --}}
-            <div>
-                <h3 class="mb-4 text-base font-bold uppercase tracking-wide text-white">
-                    Instagram Posts
-                </h3>
             </div>
 
         </div>
