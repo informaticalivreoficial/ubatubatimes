@@ -224,6 +224,90 @@ class PagBankFlowTest extends TestCase
         $this->assertSame($plan->id, $invoice->company_plan_id);
     }
 
+    public function test_erro_de_chave_pix_ausente_traduz_mensagem_e_cancela_fatura(): void
+    {
+        Mail::fake();
+        Notification::fake();
+        config(['telegram.enabled' => false]);
+
+        $company = $this->createCompany();
+        $plan = CompanyPlan::where('slug', 'destaque')->firstOrFail();
+
+        config([
+            'services.pagbank.token' => 'token-de-teste',
+            'services.pagbank.sandbox' => true,
+            'services.pagbank.webhook_url' => null,
+        ]);
+
+        Http::fake([
+            'https://sandbox.api.pagseguro.com/orders' => Http::response([
+                'error_messages' => [[
+                    'code' => '40010',
+                    'error' => 'PIX_KEY_NOT_FOUND',
+                    'description' => 'Pix key was not found for pix payment method',
+                    'parameter_name' => 'charges[0].payment_method.type',
+                ]],
+            ], 400),
+        ]);
+
+        try {
+            app(PlanPaymentService::class)->createCheckout($company, $plan, [
+                'name' => 'João Silva',
+                'email' => 'empresa@popteste.com',
+                'tax_id' => '12345678909',
+                'phone' => '(12) 99999-0000',
+            ]);
+
+            $this->fail('A cobrança PIX deveria ter falhado.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('chave PIX ativa', $exception->getMessage());
+            $this->assertStringNotContainsString('Pix key was not found', $exception->getMessage());
+        }
+
+        $invoice = Invoice::query()->latest('id')->firstOrFail();
+        $this->assertSame('canceled', $invoice->status);
+        $this->assertNull($invoice->pagbank_order_id);
+    }
+
+    public function test_erro_de_credencial_invalida_orienta_sobre_token_e_ambiente(): void
+    {
+        Mail::fake();
+        Notification::fake();
+        config(['telegram.enabled' => false]);
+
+        $company = $this->createCompany();
+        $plan = CompanyPlan::where('slug', 'destaque')->firstOrFail();
+
+        config([
+            'services.pagbank.token' => 'token-de-teste',
+            'services.pagbank.sandbox' => false,
+            'services.pagbank.webhook_url' => null,
+        ]);
+
+        Http::fake([
+            'https://api.pagseguro.com/orders' => Http::response([
+                'error_messages' => [[
+                    'code' => 'UNAUTHORIZED',
+                    'description' => 'Invalid credential. Review AUTHORIZATION header',
+                ]],
+            ], 401),
+        ]);
+
+        try {
+            app(PlanPaymentService::class)->createCheckout($company, $plan, [
+                'name' => 'João Silva',
+                'email' => 'empresa@popteste.com',
+                'tax_id' => '12345678909',
+                'phone' => '(12) 99999-0000',
+            ]);
+
+            $this->fail('A cobrança PIX deveria ter falhado.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('credenciais da integração', $exception->getMessage());
+            $this->assertStringContainsString('sandbox/produção', $exception->getMessage());
+        }
+    }
+
     public function test_webhook_pagbank_confirma_pagamento_ativa_plano_e_e_idempotente(): void
     {
         Mail::fake();

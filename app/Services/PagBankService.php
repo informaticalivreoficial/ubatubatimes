@@ -122,11 +122,7 @@ class PagBankService
                 'body' => $response->body(),
             ]);
 
-            $message = $response->json('error_messages.0.description')
-                ?? $response->json('error_messages.0.message')
-                ?? 'Não foi possível gerar a cobrança PIX no PagBank.';
-
-            throw new RuntimeException($message);
+            throw new RuntimeException($this->resolveErrorMessage($response->status(), $response->json()));
         }
 
         $data = $response->json();
@@ -149,6 +145,31 @@ class PagBankService
             'pix_code' => (string) $pixCode,
             'expires_at' => $expiresAt,
         ];
+    }
+
+    /**
+     * Traduz os erros conhecidos do PagBank para mensagens acionáveis em
+     * português. Os detalhes técnicos completos continuam no log.
+     */
+    private function resolveErrorMessage(int $status, mixed $body): string
+    {
+        $error = is_array($body) ? ($body['error_messages'][0] ?? []) : [];
+        $code = (string) ($error['code'] ?? '');
+        $errorKey = (string) ($error['error'] ?? '');
+
+        if ($code === '40010' || $errorKey === 'PIX_KEY_NOT_FOUND') {
+            return 'O pagamento via PIX está temporariamente indisponível: a conta PagBank configurada não possui uma chave PIX ativa. Tente novamente mais tarde ou fale com o nosso comercial.';
+        }
+
+        if ($status === 401 || $status === 403 || $code === 'UNAUTHORIZED') {
+            return 'O pagamento via PIX está temporariamente indisponível: o PagBank recusou as credenciais da integração. Verifique o token e o ambiente (sandbox/produção) configurados.';
+        }
+
+        $description = $error['description'] ?? $error['message'] ?? null;
+
+        return is_string($description) && $description !== ''
+            ? $description
+            : 'Não foi possível gerar a cobrança PIX no PagBank.';
     }
 
     /**
