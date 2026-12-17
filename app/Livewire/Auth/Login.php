@@ -3,7 +3,6 @@
 namespace App\Livewire\Auth;
 
 use App\Helpers\Renato;
-use App\Models\Config;
 use App\Models\User;
 use App\Services\AdminTwoFactorService;
 use App\Traits\WithToastr;
@@ -290,9 +289,7 @@ class Login extends Component
     #[Title('Login')]
     public function render()
     {
-        return view('livewire.auth.login', [
-            'config' => Config::first(),
-        ]);
+        return view('livewire.auth.login');
     }
 
     /**

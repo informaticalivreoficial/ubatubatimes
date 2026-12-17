@@ -8,8 +8,10 @@ use App\Http\Controllers\Web\{
     RssFeedController,
     SiteController,
 };
+use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
+use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Dashboard\Companies\CatCompanies;
 use App\Livewire\Dashboard\Companies\Companies;
 use App\Livewire\Dashboard\Companies\CompanyForm;
@@ -22,6 +24,7 @@ use App\Livewire\Dashboard\Posts\Crawlers;
 use App\Livewire\Dashboard\Posts\Lixeira;
 use App\Livewire\Dashboard\Posts\PostForm;
 use App\Livewire\Dashboard\Posts\Posts;
+use App\Livewire\Dashboard\Profile\ChangePassword;
 use App\Livewire\Dashboard\Reports\Posts as ReportsPosts;
 use App\Livewire\Dashboard\Settings;
 use App\Livewire\Dashboard\Sitemap\SitemapGenerator;
@@ -113,6 +116,7 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
 Route::group(['middleware' => ['auth', 'verified', 'twofactor.admin'], 'prefix' => 'admin'], function () {
 
     Route::get('/', Dashboard::class)->name('admin');
+    Route::get('perfil/alterar-senha', ChangePassword::class)->name('profile.password');
     Route::get('configuracoes', Settings::class)->name('settings');
     Route::get('sitemap-generator', SitemapGenerator::class)->name('sitemap.generator');
     Route::get('notificacoes', NotificationsList::class)->name('notifications.index');
@@ -161,4 +165,6 @@ Route::group(['middleware' => ['auth', 'verified', 'twofactor.admin'], 'prefix' 
 Route::group(['prefix' => 'auth'], function () {
     Route::get('login', Login::class)->name('login');
     Route::get('register', Register::class)->name('register');
+    Route::get('esqueci-senha', ForgotPassword::class)->name('password.request');
+    Route::get('redefinir-senha/{token}', ResetPassword::class)->name('password.reset');
 });

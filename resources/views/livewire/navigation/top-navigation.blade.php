@@ -122,6 +122,15 @@
                         <span>Meu Perfil</span>
                     </a>
 
+                    {{-- Alterar senha --}}
+                    <a
+                        href="{{ route('profile.password') }}"
+                        class="flex items-center gap-3 px-5 py-3 text-slate-700 hover:bg-slate-50 transition"
+                    >
+                        <i class="fas fa-key w-5 text-slate-400"></i>
+                        <span>Alterar senha</span>
+                    </a>
+
                     {{-- Financeiro --}}
                     <a
                         href="#"
