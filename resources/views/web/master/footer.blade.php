@@ -103,6 +103,11 @@
                         </a>
                     </li>
                     <li>
+                        <a href="{{ route('web.portal.login') }}" class="flex items-center gap-2 text-slate-400 transition hover:text-white">
+                            <i class="fa fa-angle-double-right text-xs" aria-hidden="true"></i> Área da empresa
+                        </a>
+                    </li>
+                    <li>
                         <a href="{{ route('web.guiaPlanos') }}" class="flex items-center gap-2 text-slate-400 transition hover:text-white">
                             <i class="fa fa-angle-double-right text-xs" aria-hidden="true"></i> Planos para empresas
                         </a>

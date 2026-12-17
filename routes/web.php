@@ -77,6 +77,9 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
 
         Route::middleware('auth.company')->group(function () {
             Route::get('/', [PortalController::class, 'dashboard'])->name('dashboard');
+            Route::get('faturas', [PortalController::class, 'invoices'])->name('invoices');
+            Route::get('meus-dados', [PortalController::class, 'company'])->name('company');
+            Route::get('notificacoes', [PortalController::class, 'notifications'])->name('notifications');
         });
     });
     
