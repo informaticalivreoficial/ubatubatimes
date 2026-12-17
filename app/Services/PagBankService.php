@@ -29,24 +29,38 @@ class PagBankService
     }
 
     /**
-     * URL pública que recebe as notificações do PagBank. Só usa a URL do
-     * ambiente se ela apontar para este site; caso contrário usa a rota
-     * /api/webhook/pagbank do próprio app.
+     * URL pública que recebe as notificações do PagBank. Em produção pode ser
+     * o webhook central no n8n (PAGBANK_WEBHOOK_URL), que valida a assinatura e
+     * encaminha para /api/webhook/pagbank deste app. Sem configuração válida,
+     * usa diretamente a rota local do app.
      */
     public function webhookUrl(): string
     {
         $configured = trim((string) config('services.pagbank.webhook_url'));
 
-        if ($configured !== '') {
-            $host = parse_url($configured, PHP_URL_HOST) ?: '';
-            $appHost = parse_url((string) config('app.url'), PHP_URL_HOST) ?: '';
+        if ($configured !== '' && filter_var($configured, FILTER_VALIDATE_URL)) {
+            $scheme = strtolower((string) parse_url($configured, PHP_URL_SCHEME));
 
-            if ($host !== '' && ($host === $appHost || str_contains($host, 'ubatubatimes'))) {
+            if (in_array($scheme, ['http', 'https'], true)) {
                 return $configured;
             }
         }
 
         return route('webhook.pagbank');
+    }
+
+    /**
+     * Identificador de referência do pedido. Inclui o prefixo do projeto para
+     * que o webhook central no n8n consiga rotear eventos de várias aplicações
+     * que compartilham a mesma conta PagBank.
+     */
+    public function invoiceReference(Invoice $invoice): string
+    {
+        $prefix = strtolower(trim((string) config('services.pagbank.reference_prefix', 'ubatubatimes')));
+        $prefix = preg_replace('/[^a-z0-9]+/', '-', $prefix) ?: 'ubatubatimes';
+        $prefix = trim($prefix, '-') ?: 'ubatubatimes';
+
+        return $prefix . '-invoice-' . $invoice->id;
     }
 
     /**
@@ -70,9 +84,10 @@ class PagBankService
         $amount = (int) round(((float) $plan->price) * 100);
 
         $phone = $this->splitPhone($customer['phone'] ?? $company->whatsappNumber() ?? '');
+        $referenceId = $this->invoiceReference($invoice);
 
         $payload = [
-            'reference_id' => 'invoice-' . $invoice->id,
+            'reference_id' => $referenceId,
             'customer' => array_filter([
                 'name' => trim((string) $customer['name']),
                 'email' => $customer['email'] ?? $company->email,
@@ -93,7 +108,7 @@ class PagBankService
                 'unit_amount' => $amount,
             ]],
             'charges' => [[
-                'reference_id' => 'invoice-' . $invoice->id,
+                'reference_id' => $referenceId,
                 'description' => 'Plano ' . $plan->name . ' do Guia de Ubatuba',
                 'amount' => [
                     'value' => $amount,
@@ -252,7 +267,9 @@ class PagBankService
         }
 
         foreach ($references as $reference) {
-            if (is_string($reference) && preg_match('/^invoice-(\d+)$/', $reference, $matches)) {
+            // Aceita o formato legado invoice-123 e o prefixado
+            // ubatubatimes-invoice-123 usado no roteamento pelo n8n.
+            if (is_string($reference) && preg_match('/^(?:[a-z0-9]+-)?invoice-(\d+)$/i', $reference, $matches)) {
                 return (int) $matches[1];
             }
         }

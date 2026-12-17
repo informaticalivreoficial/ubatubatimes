@@ -49,6 +49,7 @@ return [
         'token' => env('PAGBANK_TOKEN'),
         'sandbox' => env('PAGBANK_SANDBOX', true),
         'webhook_url' => env('PAGBANK_WEBHOOK_URL'),
+        'reference_prefix' => env('PAGBANK_REFERENCE_PREFIX', 'ubatubatimes'),
     ],
 
     'make' => [

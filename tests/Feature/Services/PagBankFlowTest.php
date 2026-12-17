@@ -152,7 +152,7 @@ class PagBankFlowTest extends TestCase
         $this->assertSame('99.00', $invoice->amount);
         $this->assertSame('00020101021226850014br.gov.bcb.pix2563api-h.pagseguro.com/pix/v2/TESTE', $invoice->pix_code);
         $this->assertNotEmpty($invoice->public_token);
-        $this->assertSame('ORDE_TESTE_invoice-' . $invoice->id, $invoice->pagbank_order_id);
+        $this->assertSame('ORDE_TESTE_' . 'ubatubatimes-invoice-' . $invoice->id, $invoice->pagbank_order_id);
         $this->assertSame('12345678909', $company->fresh()->responsable_cpf);
 
         Http::assertSent(function ($request) use ($invoice) {
@@ -163,7 +163,8 @@ class PagBankFlowTest extends TestCase
             $data = $request->data();
 
             return $request->hasHeader('Authorization', 'Bearer token-de-teste')
-                && $data['reference_id'] === 'invoice-' . $invoice->id
+                && $data['reference_id'] === 'ubatubatimes-invoice-' . $invoice->id
+                && $data['charges'][0]['reference_id'] === 'ubatubatimes-invoice-' . $invoice->id
                 && $data['customer']['tax_id'] === '12345678909'
                 && $data['customer']['phones'][0]['area'] === '12'
                 && $data['items'][0]['unit_amount'] === 9900
@@ -182,6 +183,89 @@ class PagBankFlowTest extends TestCase
         });
 
         Http::assertSent(fn ($request) => str_contains($request->url(), 'api.telegram.org/bot123456:token-de-teste/sendMessage'));
+    }
+
+    public function test_webhook_central_no_n8n_e_usado_como_url_de_notificacao(): void
+    {
+        Mail::fake();
+        Notification::fake();
+        config(['telegram.enabled' => false]);
+
+        $company = $this->createCompany();
+        $plan = CompanyPlan::where('slug', 'destaque')->firstOrFail();
+        $centralUrl = 'https://n8n.informaticalivre.com.br/webhook/pagbank-teste-central';
+
+        config([
+            'services.pagbank.token' => 'token-de-teste',
+            'services.pagbank.sandbox' => true,
+            'services.pagbank.webhook_url' => $centralUrl,
+        ]);
+
+        Http::fake([
+            'https://sandbox.api.pagseguro.com/orders' => function ($request) {
+                $ref = $request->data()['reference_id'];
+
+                return Http::response($this->orderResponse($ref), 201);
+            },
+        ]);
+
+        app(PlanPaymentService::class)->createCheckout($company, $plan, [
+            'name' => 'João Silva',
+            'email' => 'empresa@popteste.com',
+            'tax_id' => '123.456.789-09',
+            'phone' => '(12) 99999-0000',
+        ]);
+
+        Http::assertSent(function ($request) use ($centralUrl) {
+            if (! str_contains($request->url(), 'sandbox.api.pagseguro.com/orders')) {
+                return false;
+            }
+
+            $data = $request->data();
+
+            return ($data['notification_urls'] ?? []) === [$centralUrl];
+        });
+    }
+
+    public function test_webhook_aceita_referencia_prefixada_pelo_n8n(): void
+    {
+        Mail::fake();
+        Notification::fake();
+        config(['telegram.enabled' => false]);
+
+        $company = $this->createCompany(['status' => false, 'guia' => true]);
+        $plan = CompanyPlan::where('slug', 'destaque')->firstOrFail();
+
+        $invoice = Invoice::create([
+            'company_id' => $company->id,
+            'company_plan_id' => $plan->id,
+            'plan_period' => 'monthly',
+            'amount' => $plan->price,
+            'due_date' => now()->addDays(3)->toDateString(),
+            'status' => 'pending',
+            'payment_method' => 'pix',
+            'public_token' => 'token-prefixado',
+            'pagbank_order_id' => 'ORDE_PREFIXADO',
+            'expires_at' => now()->addDays(3),
+        ]);
+
+        config([
+            'services.pagbank.token' => 'token-de-teste',
+            'services.pagbank.sandbox' => false,
+        ]);
+
+        $reference = 'ubatubatimes-invoice-' . $invoice->id;
+        $payload = $this->orderResponse($reference, 'PAID', '2026-12-14T16:30:00-03:00');
+        $payload['id'] = 'ORDE_PREFIXADO';
+        $raw = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        $this->call('POST', '/api/webhook/pagbank', [], [], [], [
+            'CONTENT_TYPE' => 'application/json',
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_AUTHENTICITY_TOKEN' => hash('sha256', 'token-de-teste-' . $raw),
+        ], $raw)->assertOk();
+
+        $this->assertSame('paid', $invoice->fresh()->status);
     }
 
     public function test_checkout_publico_pelo_livewire_redireciona_para_pagina_de_pagamento(): void
