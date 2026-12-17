@@ -65,5 +65,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'api.token' => \App\Http\Middleware\CheckApiToken::class,
         'auth.company' => \App\Http\Middleware\AuthenticateCompany::class,
+        'twofactor.admin' => \App\Http\Middleware\EnsureTwoFactorAuthenticated::class,
     ];
 }

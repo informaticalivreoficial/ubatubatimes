@@ -46,6 +46,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_code_hash',
     ];
 
     /**
@@ -55,6 +56,8 @@ class User extends Authenticatable
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'two_factor_code_expires_at' => 'datetime',
+        'two_factor_code_sent_at' => 'datetime',
         'password' => 'hashed',
     ];
 

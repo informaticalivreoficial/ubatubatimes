@@ -110,7 +110,7 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
     // });
 });
 
-Route::group(['middleware' => ['auth', 'verified'], 'prefix' => 'admin'], function () {
+Route::group(['middleware' => ['auth', 'verified', 'twofactor.admin'], 'prefix' => 'admin'], function () {
 
     Route::get('/', Dashboard::class)->name('admin');
     Route::get('configuracoes', Settings::class)->name('settings');
