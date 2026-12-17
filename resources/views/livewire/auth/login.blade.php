@@ -112,12 +112,6 @@
             </p>
         </div>
 
-        <p class="mt-5 text-center text-xs text-slate-500">
-            Não possui acesso?
-            <a href="{{ route('register') }}" class="font-semibold text-blue-600 transition hover:text-blue-700 hover:underline">
-                Solicitar cadastro
-            </a>
-        </p>
     @else
         <div>
             <button

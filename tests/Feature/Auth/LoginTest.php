@@ -37,7 +37,8 @@ class LoginTest extends TestCase
     {
         $this->get(route('login'))
             ->assertOk()
-            ->assertSeeLivewire(Login::class);
+            ->assertSeeLivewire(Login::class)
+            ->assertDontSee('adminlte.min.css');
     }
 
     public function test_validacao_exige_email_e_senha(): void

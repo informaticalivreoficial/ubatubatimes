@@ -10,7 +10,6 @@ use App\Http\Controllers\Web\{
 };
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
-use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\Dashboard\Companies\CatCompanies;
 use App\Livewire\Dashboard\Companies\Companies;
@@ -164,7 +163,6 @@ Route::group(['middleware' => ['auth', 'verified', 'twofactor.admin'], 'prefix' 
 // Authentication routes
 Route::group(['prefix' => 'auth'], function () {
     Route::get('login', Login::class)->name('login');
-    Route::get('register', Register::class)->name('register');
     Route::get('esqueci-senha', ForgotPassword::class)->name('password.request');
     Route::get('redefinir-senha/{token}', ResetPassword::class)->name('password.reset');
 });
