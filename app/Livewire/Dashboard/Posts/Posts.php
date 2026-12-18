@@ -2,21 +2,35 @@
 
 namespace App\Livewire\Dashboard\Posts;
 
+use App\Models\CatPost;
 use App\Models\Post;
 use App\Models\User;
-use Livewire\Component;
 use Livewire\Attributes\On;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class Posts extends Component
 {
     use WithPagination;
 
+    private const PER_PAGE = 20;
+
+    private const SORTABLE_FIELDS = [
+        'title',
+        'views',
+        'created_at',
+        'publish_at',
+        'status',
+    ];
+
     public string $filterType = '';
     public string $filterAutor = '';
+    public string $filterStatus = '';
+    public string $filterCategory = '';
     public $autores = [];
+    public $categories = [];
 
-    public int $perPage = 25;
+    public int $perPage = self::PER_PAGE;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -27,21 +41,60 @@ class Posts extends Component
     public string $sortField = 'created_at';
 
     public string $sortDirection = 'desc';
-    
 
     #{Url}
     public function updatingSearch(): void
     {
-        $this->resetPage();
+        $this->resetList();
     }
 
-    public function loadMore()
+    public function updatedFilterType(): void
     {
-        $this->perPage += 12; // aumenta a quantidade de itens carregados
+        $this->resetList();
+    }
+
+    public function updatedFilterAutor(): void
+    {
+        $this->resetList();
+    }
+
+    public function updatedFilterStatus(): void
+    {
+        $this->resetList();
+    }
+
+    public function updatedFilterCategory(): void
+    {
+        $this->resetList();
+    }
+
+    public function updatedSortField(): void
+    {
+        if (!in_array($this->sortField, self::SORTABLE_FIELDS, true)) {
+            $this->sortField = 'created_at';
+        }
+
+        $this->sortDirection = 'desc';
+        $this->resetList();
+    }
+
+    public function toggleSortDirection(): void
+    {
+        $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        $this->resetList();
+    }
+
+    public function loadMore(): void
+    {
+        $this->perPage += self::PER_PAGE;
     }
 
     public function sortBy(string $field): void
     {
+        if (!in_array($field, self::SORTABLE_FIELDS, true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -49,13 +102,13 @@ class Posts extends Component
             $this->sortDirection = 'asc';
         }
 
-        $this->resetPage();
-    }    
+        $this->resetList();
+    }
 
     public function toggleStatus($id)
-    {              
+    {
         $post = Post::findOrFail($id);
-        $post->status = !$post->status;        
+        $post->status = !$post->status;
         $post->save();
     }
 
@@ -69,7 +122,7 @@ class Posts extends Component
             'cancelButtonText' => 'Cancelar',
             'confirmEvent' => 'deletePost',
             'confirmParams' => [$id],
-        ]);        
+        ]);
     }
 
     #[On('deletePost')]
@@ -86,8 +139,8 @@ class Posts extends Component
             'timer' => 2000,
             'showConfirmButton' => false,
         ]);
-    }   
-    
+    }
+
     public function mount()
     {
         $this->autores = User::query()
@@ -96,29 +149,44 @@ class Posts extends Component
             })
             ->orderBy('name')
             ->get();
-    }
 
-    public function updatingFilterType()
-    {
-        $this->resetPage();
-    }
-
-    public function updatingFilterAutor()
-    {
-        $this->resetPage();
+        $this->categories = CatPost::query()
+            ->whereNull('id_pai')
+            ->with('children')
+            ->orderBy('title')
+            ->get();
     }
 
     public function clearFilters()
     {
-        $this->reset(['search', 'filterType', 'filterAutor']);
-        $this->resetPage(); // importante pra paginação
+        $this->reset([
+            'search',
+            'filterType',
+            'filterAutor',
+            'filterStatus',
+            'filterCategory',
+            'sortField',
+            'sortDirection',
+        ]);
+
+        $this->sortField = 'created_at';
+        $this->sortDirection = 'desc';
+        $this->resetList();
     }
 
     public function render()
     {
         $title = 'Lista de Posts';
-        $searchableFields = ['title','content','slug','category'];
+        $searchableFields = ['title', 'content', 'slug', 'tags'];
+
+        $sortField = in_array($this->sortField, self::SORTABLE_FIELDS, true)
+            ? $this->sortField
+            : 'created_at';
+
+        $sortDirection = $this->sortDirection === 'asc' ? 'asc' : 'desc';
+
         $posts = Post::query()
+            ->with(['categoryObject', 'userObject', 'images'])
             ->when($this->search, function ($query) use ($searchableFields) {
                 $query->where(function ($q) use ($searchableFields) {
                     foreach ($searchableFields as $field) {
@@ -132,12 +200,27 @@ class Posts extends Component
             ->when($this->filterAutor, function ($query) {
                 $query->where('autor', $this->filterAutor);
             })
-            ->orderBy($this->sortField, $this->sortDirection)
+            ->when($this->filterStatus !== '', function ($query) {
+                $query->where('status', $this->filterStatus === 'published');
+            })
+            ->when($this->filterCategory !== '', function ($query) {
+                $query->where(function ($sub) {
+                    $sub->where('category', $this->filterCategory)
+                        ->orWhere('cat_pai', $this->filterCategory);
+                });
+            })
+            ->orderBy($sortField, $sortDirection)
             ->paginate($this->perPage);
 
-        return view('livewire.dashboard.posts.posts',[
+        return view('livewire.dashboard.posts.posts', [
             'title' => $title,
             'posts' => $posts,
         ]);
+    }
+
+    private function resetList(): void
+    {
+        $this->perPage = self::PER_PAGE;
+        $this->resetPage();
     }
 }
