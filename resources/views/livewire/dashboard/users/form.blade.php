@@ -466,35 +466,6 @@
     
 </script>
 
-<script>
-
-    document.addEventListener('livewire:init', () => {
-        // Configurações do Toastr
-        toastr.options = {
-            "closeButton": true,
-            "progressBar": true,
-            "positionClass": "toast-top-right",
-            "timeOut": "4000",
-            "extendedTimeOut": "1000",
-            "showEasing": "swing",
-            "hideEasing": "linear",
-            "showMethod": "fadeIn",
-            "hideMethod": "fadeOut",
-            "preventDuplicates": false,
-            "newestOnTop": true
-        };
-
-        Livewire.on('toast', (event) => {
-            const data = Array.isArray(event) ? event[0] : event;
-
-            if (data?.type && data?.message && typeof toastr !== 'undefined') {
-                toastr[data.type](data.message);
-            }
-        });
-        
-    });
-
-</script>
 <script>  
 
     function togglePassword(id) {

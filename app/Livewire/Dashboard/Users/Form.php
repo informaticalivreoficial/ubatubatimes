@@ -127,7 +127,7 @@ class Form extends Component
             $validated = $this->validate($this->rulesCreate());
 
             if ($this->foto) {
-                $validated['avatar'] = $this->foto->store('user');
+                $validated['avatar'] = $this->foto->store('user', ['disk' => config('filesystems.default')]);
             }
 
             $validated['password'] = $this->roleSelected !== 'employee'
@@ -177,7 +177,7 @@ class Form extends Component
                     Storage::disk()->delete($user->avatar);
                 }
 
-                $validated['avatar'] = $this->foto->store('user');
+                $validated['avatar'] = $this->foto->store('user', ['disk' => config('filesystems.default')]);
             }            
 
             $data = array_merge($validated, [

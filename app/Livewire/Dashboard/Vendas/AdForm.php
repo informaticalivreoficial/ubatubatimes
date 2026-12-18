@@ -68,7 +68,7 @@ class AdForm extends Component
 
             // Salva na pasta ads/{id} se edição, ou ads/temp se novo
             $folder = $this->ad?->id ? 'ads/' . $this->ad->id : 'ads';
-            $data['image'] = $this->image->store($folder);
+            $data['image'] = $this->image->store($folder, ['disk' => config('filesystems.default')]);
         } else {
             unset($data['image']);
         }

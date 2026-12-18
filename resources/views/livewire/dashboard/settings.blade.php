@@ -421,9 +421,6 @@
                                             };
                                             reader.readAsDataURL(file);
                                         }
-
-                                        // Reseta o input para permitir o mesmo arquivo novamente
-                                        fileInput.value = '';
                                     }
                                 }"
                                 class="flex flex-col items-start space-y-2">
@@ -480,9 +477,6 @@
                                             };
                                             reader.readAsDataURL(file);
                                         }
-
-                                        // Reseta o input para permitir o mesmo arquivo novamente
-                                        fileInput.value = '';
                                     }
                                 }"
                                 class="flex flex-col items-start space-y-2">
@@ -540,9 +534,6 @@
                                             };
                                             reader.readAsDataURL(file);
                                         }
-
-                                        // Reseta o input para permitir o mesmo arquivo novamente
-                                        fileInput.value = '';
                                     }
                                 }"
                                 class="flex flex-col items-start space-y-2">
@@ -598,7 +589,6 @@
                                             };
                                             reader.readAsDataURL(file);
                                         }
-                                        fileInput.value = '';
                                     }
                                 }"
                                 class="flex flex-col items-start space-y-2">
@@ -654,7 +644,6 @@
                                             };
                                             reader.readAsDataURL(file);
                                         }
-                                        fileInput.value = '';
                                     }
                                 }"
                                 class="flex flex-col items-start space-y-2">
@@ -712,7 +701,6 @@
                                             };
                                             reader.readAsDataURL(file);
                                         }
-                                        fileInput.value = '';
                                     }
                                 }"
                                 class="flex flex-col items-start space-y-2">
@@ -767,7 +755,6 @@
                                             };
                                             reader.readAsDataURL(file);
                                         }
-                                        fileInput.value = '';
                                     }
                                 }"
                                 class="flex flex-col items-start space-y-2">

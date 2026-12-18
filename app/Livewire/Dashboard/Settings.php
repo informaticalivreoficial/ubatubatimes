@@ -31,41 +31,6 @@ class Settings extends Component
 
     public array $tags = [];
 
-    public function updatedLogo($file)
-    {
-        $this->saveImage('logo', $file);
-    }
-
-    public function updatedLogoAdmin($file)
-    {
-        $this->saveImage('logo_admin', $file);
-    }
-
-    public function updatedLogoFooter($file)
-    {
-        $this->saveImage('logo_footer', $file);
-    }
-
-    public function updatedFavicon($file)
-    {
-        $this->saveImage('favicon', $file);
-    }
-
-    public function updatedWatermark($file)
-    {
-        $this->saveImage('watermark', $file);
-    }
-
-    public function updatedMetaimg($file)
-    {
-        $this->saveImage('metaimg', $file);
-    }
-
-    public function updatedImgheader($file)
-    {
-        $this->saveImage('imgheader', $file);
-    }
-
     /**
      * Função genérica para salvar imagens automaticamente
      */
@@ -77,10 +42,11 @@ class Settings extends Component
                 Storage::disk()->delete($this->configData[$key]);
             }
 
-            // Salva sempre com o mesmo nome (sobrescrevendo)
+            // Salva sempre com o mesmo nome (sobrescrevendo) no disco padrão
             $path = $file->storeAs(
                 'config',
-                "{$key}.".$file->getClientOriginalExtension()
+                "{$key}.".$file->getClientOriginalExtension(),
+                ['disk' => config('filesystems.default')]
             );
 
             // Atualiza no array
@@ -311,10 +277,11 @@ class Settings extends Component
                     Storage::disk()->delete($this->configData[$key]);
                 }
 
-                // Salva a nova
+                // Salva a nova no disco padrão
                 $path = $file->storeAs(
                     'config',
-                    "{$key}." . $file->getClientOriginalExtension() // força o mesmo nome
+                    "{$key}." . $file->getClientOriginalExtension(), // força o mesmo nome
+                    ['disk' => config('filesystems.default')]
                 );
 
                 $this->configData[$key] = $path;
