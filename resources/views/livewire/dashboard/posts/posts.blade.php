@@ -235,7 +235,7 @@
                             <span class="inline-flex items-center gap-1.5">
                                 <i class="fas fa-calendar text-[10px] text-slate-400"></i>
                                 @if ($post->publish_at)
-                                    {{ \Carbon\Carbon::parse($post->publish_at)->format('d/m/Y') }}
+                                    {{ $post->publish_at }}
                                 @elseif ($post->created_at)
                                     {{ $post->created_at->format('d/m/Y') }}
                                 @endif

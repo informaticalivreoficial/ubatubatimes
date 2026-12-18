@@ -50,6 +50,7 @@ class PostsListTest extends TestCase
             'status' => true,
             'autor' => $this->user->id,
             'category' => $categoryA->id,
+            'publish_at' => \Carbon\Carbon::parse('2026-12-14'),
         ]);
 
         $this->makePost([
@@ -64,6 +65,7 @@ class PostsListTest extends TestCase
         Livewire::test(Posts::class)
             ->set('search', 'Zeta Unico')
             ->assertSee('Zeta Unico Noticia')
+            ->assertSee('14/12/2026')
             ->assertDontSee('Omega Unico Artigo')
             ->set('search', '')
             ->set('filterType', 'artigo')
