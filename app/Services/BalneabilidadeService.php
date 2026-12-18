@@ -32,7 +32,16 @@ class BalneabilidadeService
                 'resultRecordCount' => 1000,
             ]);
 
-            return $response->json('features') ?? [];
+            $features = $response->json('features');
+
+            // A API da CETESB pode responder 200 com {"error": ...}
+            // (ex.: "Token Required"), sem a chave "features". Nesse caso
+            // não devolvemos lista vazia para não gerar card com 0 praias.
+            if ($response->failed() || !is_array($features)) {
+                throw new \RuntimeException('Não foi possível obter os dados de balneabilidade da CETESB.');
+            }
+
+            return $features;
         });
     }
 
