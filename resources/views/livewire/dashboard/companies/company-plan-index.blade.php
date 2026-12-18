@@ -95,7 +95,7 @@
                     {{-- Dados principais --}}
                     <div class="space-y-5 lg:col-span-7">
                         <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            <i class="fas fa-circle-info text-teal-500"></i>
+                            <i class="fas fa-info-circle text-teal-500"></i>
                             Informações do plano
                         </div>
 
@@ -195,7 +195,7 @@
                         <div class="grid gap-3 sm:grid-cols-2">
                             @foreach ([
                                 'featured' => ['Destaque', 'fas fa-star'],
-                                'verified' => ['Verificado', 'fas fa-circle-check'],
+                                'verified' => ['Verificado', 'fas fa-check-circle'],
                                 'top_home' => ['Topo do Guia', 'fas fa-arrow-up'],
                                 'analytics' => ['Relatório', 'fas fa-chart-line'],
                                 'video' => ['Vídeo', 'fas fa-video'],

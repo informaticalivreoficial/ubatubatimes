@@ -47,4 +47,27 @@ class CompanyFormPlanTest extends TestCase
         $this->assertSame('Seg a Sáb, 9h às 18h', $company->opening_hours);
         $this->assertSame('https://youtu.be/abc123', $company->video_url);
     }
+
+    public function test_cadastra_nova_empresa_pelo_formulario(): void
+    {
+        $pillar = CatCompany::where('slug', 'onde-comer')->firstOrFail();
+
+        Livewire::test(CompanyForm::class, ['company' => new Company()])
+            ->assertSee('Cadastrar Empresa')
+            ->set('alias_name', 'Empresa Nova')
+            ->set('responsable_name', 'Responsável Nova')
+            ->set('responsable_email', 'responsavel@teste.com')
+            ->set('zipcode', '11680000')
+            ->set('cell_phone', '(12) 99999-8888')
+            ->set('email', 'nova@teste.com')
+            ->set('category_id', $pillar->id)
+            ->call('save', 'published')
+            ->assertHasNoErrors();
+
+        $company = Company::where('email', 'nova@teste.com')->firstOrFail();
+
+        $this->assertSame('Empresa Nova', $company->alias_name);
+        $this->assertTrue($company->status);
+        $this->assertSame($pillar->id, $company->category_id);
+    }
 }

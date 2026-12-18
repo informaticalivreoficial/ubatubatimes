@@ -194,7 +194,7 @@
 
                             @if ($company->isVerified())
                                 <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 ring-1 ring-sky-100" title="Empresa verificada">
-                                    <i class="fas fa-circle-check text-[10px]"></i>
+                                    <i class="fas fa-check-circle text-[10px]"></i>
                                     Verificada
                                 </span>
                             @endif
