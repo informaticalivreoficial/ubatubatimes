@@ -12,33 +12,39 @@
     }
 @endphp
 
-<nav class="bg-white border-b border-slate-200 h-16 px-6 flex items-center justify-between shadow-sm">
+<nav class="fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6 lg:left-[72px]">
 
     {{-- LADO ESQUERDO --}}
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-3">
 
-        {{-- Toggle Sidebar --}}
+        {{-- Abrir menu no mobile --}}
         <button
             type="button"
-            data-widget="pushmenu"
-            class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-slate-100 transition"
+            @click="mobileOpen = !mobileOpen"
+            class="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+            aria-label="Abrir menu"
         >
-            <i class="fas fa-bars text-slate-600"></i>
+            <i class="fas fa-bars"></i>
         </button>
+
+        <span class="flex items-center gap-2 text-sm font-semibold text-slate-700 lg:hidden">
+            <img src="{{ asset('theme/images/chave.png') }}" alt="" class="h-7 w-7 object-contain">
+            <span>Administração</span>
+        </span>
 
     </div>
 
     {{-- LADO DIREITO --}}
-    <div class="flex items-center gap-2">
+    <div class="flex items-center gap-1 sm:gap-2">
 
         {{-- Ver Site --}}
         <a
             href="{{ route('web.home') }}"
             target="_blank"
             title="Ver Site"
-            class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-slate-100 transition"
+            class="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
         >
-            <i class="fas fa-desktop text-slate-600"></i>
+            <i class="fas fa-desktop"></i>
         </a>
 
         {{-- Notificações --}}
@@ -47,32 +53,37 @@
         {{-- Fullscreen --}}
         <button
             type="button"
-            data-widget="fullscreen"
-            class="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-slate-100 transition"
+            @click="document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()"
+            class="flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+            title="Tela cheia"
+            aria-label="Tela cheia"
         >
-            <i class="fas fa-expand-arrows-alt text-slate-600"></i>
+            <i class="fas fa-expand-arrows-alt"></i>
         </button>
 
         {{-- Usuário --}}
         <div
             x-data="{ open: false }"
-            class="relative ml-2"
+            class="relative ml-1 sm:ml-2"
         >
 
             {{-- Avatar --}}
             <button
+                type="button"
                 @click="open = !open"
                 class="focus:outline-none"
+                aria-label="Menu do usuário"
             >
                 <img
                     src="{{ $cover }}"
                     alt="{{ auth()->user()->name }}"
-                    class="w-10 h-10 rounded-full object-cover ring-2 ring-slate-200 hover:ring-blue-400 transition"
+                    class="h-10 w-10 rounded-full object-cover ring-2 ring-slate-200 transition hover:ring-teal-400"
                 >
             </button>
 
             {{-- Dropdown --}}
             <div
+                x-cloak
                 x-show="open"
                 @click.outside="open = false"
                 x-transition:enter="transition ease-out duration-200"
@@ -81,27 +92,27 @@
                 x-transition:leave="transition ease-in duration-150"
                 x-transition:leave-start="opacity-100 scale-100"
                 x-transition:leave-end="opacity-0 scale-95"
-                class="absolute right-0 mt-3 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-50"
+                class="absolute right-0 z-50 mt-3 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
                 style="display:none;"
             >
 
                 {{-- Header --}}
-                <div class="px-3 py-4 bg-slate-50 border-b border-slate-100">
+                <div class="border-b border-slate-100 bg-slate-50 px-3 py-4">
 
                     <div class="flex items-center gap-3">
 
                         <img
                             src="{{ $cover }}"
                             alt="{{ auth()->user()->name }}"
-                            class="w-12 h-12 rounded-full object-cover"
+                            class="h-12 w-12 rounded-full object-cover"
                         >
 
-                        <div>
-                            <p class="font-semibold text-slate-800">
+                        <div class="min-w-0">
+                            <p class="truncate font-semibold text-slate-800">
                                 {{ auth()->user()->name }}
                             </p>
 
-                            <p class="text-xs text-slate-500">
+                            <p class="truncate text-xs text-slate-500">
                                 {{ auth()->user()->email }}
                             </p>
                         </div>
@@ -116,7 +127,7 @@
                     {{-- Perfil --}}
                     <a
                         href="{{ route('users.edit', auth()->user()->id) }}"
-                        class="flex items-center gap-3 px-5 py-3 text-slate-700 hover:bg-slate-50 transition"
+                        class="flex items-center gap-3 px-5 py-3 text-slate-700 transition hover:bg-slate-50"
                     >
                         <i class="fas fa-user w-5 text-slate-400"></i>
                         <span>Meu Perfil</span>
@@ -125,7 +136,7 @@
                     {{-- Alterar senha --}}
                     <a
                         href="{{ route('profile.password') }}"
-                        class="flex items-center gap-3 px-5 py-3 text-slate-700 hover:bg-slate-50 transition"
+                        class="flex items-center gap-3 px-5 py-3 text-slate-700 transition hover:bg-slate-50"
                     >
                         <i class="fas fa-key w-5 text-slate-400"></i>
                         <span>Alterar senha</span>
@@ -134,7 +145,7 @@
                     {{-- Financeiro --}}
                     <a
                         href="#"
-                        class="flex items-center gap-3 px-5 py-3 text-slate-700 hover:bg-slate-50 transition"
+                        class="flex items-center gap-3 px-5 py-3 text-slate-700 transition hover:bg-slate-50"
                     >
                         <i class="fas fa-file-invoice w-5 text-slate-400"></i>
                         <span>Financeiro</span>
@@ -144,7 +155,7 @@
                     <button
                         type="button"
                         x-on:click="$dispatch('open-support-modal'); open = false"
-                        class="w-full flex items-center gap-3 px-5 py-3 text-left text-slate-700 hover:bg-slate-50 transition"
+                        class="flex w-full items-center gap-3 px-5 py-3 text-left text-slate-700 transition hover:bg-slate-50"
                     >
                         <i class="fas fa-life-ring w-5 text-red-500"></i>
                         <span>Ajuda & Suporte</span>

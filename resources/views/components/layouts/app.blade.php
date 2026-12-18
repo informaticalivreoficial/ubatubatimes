@@ -39,6 +39,10 @@
     <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
 
     <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
         .basicLightbox {
             z-index: 9999 !important;
         }
@@ -46,49 +50,51 @@
         .basicLightbox__placeholder {
             z-index: 9999 !important;
         }
+
+        /* Ajusta o cabeçalho/rodapé legado do AdminLTE quando usado dentro do shell Tailwind */
+        .content-header {
+            padding-top: 0;
+        }
     </style>
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="hold-transition sidebar-mini text-sm">
-    <div class="wrapper">
-        <livewire:navigation.top-navigation />
-
+<body class="min-h-screen bg-slate-100 text-sm text-slate-800 antialiased">
+    <div
+        x-data="{ sidebarExpanded: false, mobileOpen: false }"
+        @keydown.escape.window="mobileOpen = false"
+        class="min-h-screen"
+    >
         <livewire:navigation.side-navigation />
 
-        <div class="content-wrapper">
-            {{-- <div class="content-header">
-                <div class="container-fluid">
-                    <div class="row mb-2">
-                        <div class="col-sm-6">
-                            <h1 class="m-0">Dashboard</h1>
-                        </div>
+        {{-- Overlay do menu no mobile --}}
+        <div
+            x-cloak
+            x-show="mobileOpen"
+            x-transition.opacity
+            @click="mobileOpen = false"
+            class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"
+            style="display: none;"
+        ></div>
 
-                        <div class="col-sm-6">
-                            <ol class="breadcrumb float-sm-right">
-                                <li class="breadcrumb-item"><a href="#">Home</a></li>
-                                <li class="breadcrumb-item active">Dashboard v1</li>
-                            </ol>
-                        </div>
-                    </div>
-                </div>
-            </div> --}}
+        <div class="flex min-h-screen flex-col lg:pl-[72px]">
+            <livewire:navigation.top-navigation />
 
-            <section class="content">
-                <div class="container-fluid">
+            <main class="flex-1 pt-16">
+                <div class="p-4 sm:p-6">
                     {{ $slot }}
                 </div>
-            </section>
+            </main>
+
+            <livewire:navigation.footer />
         </div>
 
-        <livewire:navigation.footer />
+        @auth
+            <livewire:components.support-modal />
+            <livewire:components.toastr-notification />
+        @endauth
     </div>
-
-    @auth
-        <livewire:components.support-modal />
-        <livewire:components.toastr-notification />
-    @endauth
 
     {{-- jQuery --}}
     <script src="{{ asset('theme/plugins/jquery/jquery.min.js') }}"></script> 
