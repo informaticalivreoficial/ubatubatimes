@@ -361,11 +361,11 @@
             </li>
 
             {{-- Relatórios --}}
-            <li x-data="{ open: {{ Route::is('posts.reports') ? 'true' : 'false' }} }">
+            <li x-data="{ open: {{ Route::is('posts.reports', 'companies.reports') ? 'true' : 'false' }} }">
                 <button
                     type="button"
                     @click="open = !open"
-                    class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition {{ Route::is('posts.reports') ? 'bg-teal-50 font-semibold text-teal-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+                    class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition {{ Route::is('posts.reports', 'companies.reports') ? 'bg-teal-50 font-semibold text-teal-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
                     title="Relatórios"
                 >
                     <span class="flex w-5 shrink-0 justify-center">
@@ -394,8 +394,8 @@
                     </li>
                     <li>
                         <a
-                            href="{{--route('companyReport.index')--}}"
-                            class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                            href="{{ route('companies.reports') }}"
+                            class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition {{ Route::is('companies.reports') ? 'bg-teal-50 font-medium text-teal-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
                         >
                             <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-60"></span>
                             <span class="truncate">Relatório de Empresas</span>

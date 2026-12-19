@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\ReportPdfController;
 use App\Http\Controllers\Web\{
     GuiaController,
     PortalAuthController,
@@ -24,6 +25,7 @@ use App\Livewire\Dashboard\Posts\Lixeira;
 use App\Livewire\Dashboard\Posts\PostForm;
 use App\Livewire\Dashboard\Posts\Posts;
 use App\Livewire\Dashboard\Profile\ChangePassword;
+use App\Livewire\Dashboard\Reports\Companies as ReportsCompanies;
 use App\Livewire\Dashboard\Reports\Posts as ReportsPosts;
 use App\Livewire\Dashboard\Settings;
 use App\Livewire\Dashboard\Sitemap\SitemapGenerator;
@@ -126,6 +128,8 @@ Route::group(['middleware' => ['auth', 'verified', 'twofactor.admin'], 'prefix' 
     Route::get('empresas/{company}/editar-empresa', CompanyForm::class)->name('companies.edit');
     Route::get('empresas/categorias', CatCompanies::class)->name('companies.categories.index'); 
     Route::get('empresas/planos', CompanyPlanIndex::class)->name('companies.plans.index');
+    Route::get('empresas/relatorios', ReportsCompanies::class)->name('companies.reports');
+    Route::get('empresas/relatorios/pdf', [ReportPdfController::class, 'companies'])->name('reports.companies.pdf');
 
     //*********************** Usuários **********************************************/
     Route::get('usuarios/clientes', Users::class)->name('users.index');
@@ -143,6 +147,7 @@ Route::group(['middleware' => ['auth', 'verified', 'twofactor.admin'], 'prefix' 
     Route::get('posts', Posts::class)->name('posts.index');
 
     Route::get('posts/reports', ReportsPosts::class)->name('posts.reports');
+    Route::get('posts/reports/pdf', [ReportPdfController::class, 'posts'])->name('reports.posts.pdf');
 
     //*********************** Vendas *********************************************/
     Route::get('anuncios', AdIndex::class)->name('vendas.ads.index');
