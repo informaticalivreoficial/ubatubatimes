@@ -145,7 +145,7 @@ class Settings extends Component
 
             //$this->resetImages();
 
-            $this->dispatch(['atualizado']);
+            $this->dispatch('atualizado');
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             $firstErrorKey = array_key_first($e->validator->errors()->messages());
