@@ -3,15 +3,24 @@
 namespace App\Livewire\Dashboard\Posts;
 
 use App\Models\CatPost;
-use Livewire\Component;
 use Livewire\Attributes\On;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class CatPosts extends Component
 {
     use WithPagination;
 
-    public int $perPage = 25;
+    private const PER_PAGE = 25;
+
+    private const SORTABLE_FIELDS = [
+        'title',
+        'created_at',
+        'type',
+        'status',
+    ];
+
+    public int $perPage = self::PER_PAGE;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -26,11 +35,44 @@ class CatPosts extends Component
 
     public function updatingSearch(): void
     {
-        $this->resetPage();
+        $this->resetList();
+    }
+
+    public function updatedSortField(): void
+    {
+        if (!in_array($this->sortField, self::SORTABLE_FIELDS, true)) {
+            $this->sortField = 'created_at';
+        }
+
+        $this->sortDirection = 'desc';
+        $this->resetList();
+    }
+
+    public function toggleSortDirection(): void
+    {
+        $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
+        $this->resetList();
+    }
+
+    public function loadMore(): void
+    {
+        $this->perPage += self::PER_PAGE;
+    }
+
+    public function clearFilters(): void
+    {
+        $this->search = '';
+        $this->sortField = 'created_at';
+        $this->sortDirection = 'desc';
+        $this->resetList();
     }
 
     public function sortBy(string $field): void
     {
+        if (!in_array($field, self::SORTABLE_FIELDS, true)) {
+            return;
+        }
+
         if ($this->sortField === $field) {
             $this->sortDirection = $this->sortDirection === 'asc' ? 'desc' : 'asc';
         } else {
@@ -38,7 +80,7 @@ class CatPosts extends Component
             $this->sortDirection = 'asc';
         }
 
-        $this->resetPage();
+        $this->resetList();
     }
 
     public function toggleStatus($id): void
@@ -108,9 +150,16 @@ class CatPosts extends Component
     {
         $searchableFields = ['title', 'content', 'slug'];
 
+        $sortField = in_array($this->sortField, self::SORTABLE_FIELDS, true)
+            ? $this->sortField
+            : 'created_at';
+
+        $sortDirection = $this->sortDirection === 'asc' ? 'asc' : 'desc';
+
         $categories = CatPost::query()
             ->whereNull('id_pai')
-            ->with('children') // 🔥 aqui
+            ->with('children')
+            ->withCount('posts')
             ->when($this->search, function ($query) use ($searchableFields) {
                 $query->where(function ($q) use ($searchableFields) {
                     foreach ($searchableFields as $field) {
@@ -118,12 +167,18 @@ class CatPosts extends Component
                     }
                 });
             })
-            ->orderBy($this->sortField, $this->sortDirection)
+            ->orderBy($sortField, $sortDirection)
             ->paginate($this->perPage);
-        
+
         return view('livewire.dashboard.posts.cat-posts', [
             'title' => 'Categorias de Posts',
             'categories' => $categories,
         ]);
+    }
+
+    private function resetList(): void
+    {
+        $this->perPage = self::PER_PAGE;
+        $this->resetPage();
     }
 }

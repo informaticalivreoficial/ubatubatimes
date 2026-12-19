@@ -21,21 +21,26 @@ class CatPostForm extends Component
         // Garante que pegamos a chave correta
         $data = $payload['payload'] ?? $payload;
 
+        $this->resetForm();
+        $this->resetErrorBag();
+
         // Edição
         if (!empty($data['editId'])) {
             $category = CatPost::find($data['editId']);
             if ($category) {
                 $this->id       = $category->id;
                 $this->title    = $category->title;
-                $this->status   = $category->status;
+                $this->status   = (int) (bool) $category->status;
                 $this->type     = $category->type;
                 $this->parentId = $category->id_pai;
             }
+
+            return;
         }
 
         // Nova subcategoria
         if (!empty($data['categoryId'])) {
-            $this->parentId = $data['categoryId'];
+            $this->parentId = (int) $data['categoryId'];
             $parent = CatPost::find($this->parentId);
             if ($parent) {
                 $this->type = $parent->type;

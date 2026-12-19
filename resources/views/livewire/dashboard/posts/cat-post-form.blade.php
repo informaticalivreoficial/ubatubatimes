@@ -1,96 +1,108 @@
-<div>  
-    <form wire:submit.prevent="save" class="space-y-6">
-        <div class="p-6 bg-white rounded-xl shadow-xl">
-        <!-- Título do Modal -->
-            <h2 class="text-2xl font-extrabold text-gray-900 mb-6 border-b pb-3">
-                {{ $this->modalTitle }}
-            </h2>
+<div>
+    @php
+        $inputClass = 'w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-4 focus:ring-teal-500/10';
+        $normalInput = 'border-slate-200 focus:border-teal-500 focus:ring-teal-500/10';
+        $errorInput = 'border-red-300 focus:border-red-500 focus:ring-red-500/10';
+        $labelClass = 'mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500';
+        $errorClass = 'mt-1 block text-xs text-red-600';
+    @endphp
 
-            <!-- Campo Título -->
-            <div class="mb-5">
-                <label for="title" class="block text-sm font-semibold text-gray-700 mb-1">Título da Categoria</label>
-                <input 
-                    id="title" 
-                    type="text" 
-                    wire:model.defer="title" 
-                    placeholder="Ex: Marketing Digital"
-                    class="block w-full px-4 py-2 text-base text-gray-600 border border-gray-200 rounded-lg shadow-inner 
-                            bg-gray-100"
-                >
-                @error('title') <span class="mt-1 text-sm text-red-600">{{ $message }}</span> @enderror
+    <form wire:submit.prevent="save" class="space-y-5 p-6">
+        <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
+                <i class="fas fa-folder-plus text-sm"></i>
+            </span>
+            <div>
+                <h2 class="text-lg font-bold tracking-tight text-slate-800">
+                    {{ $this->modalTitle }}
+                </h2>
+                <p class="mt-0.5 text-xs text-slate-500">
+                    {{ $parentId ? 'A subcategoria herda o tipo da categoria principal.' : 'Defina o título, o tipo de conteúdo e se a categoria será exibida.' }}
+                </p>
             </div>
+        </div>
 
-            <!-- Campo Tipo (TYPE) -->
-            <div class="mb-5">
-                <!-- Usamos $parentId para verificar se estamos criando uma subcategoria -->
-                @if($parentId)
-                    <label class="block text-sm font-semibold text-gray-700 mb-1">Tipo</label>
-                    <!-- Exibe o tipo herdado do pai, desabilitado para garantir a hierarquia -->
-                    <input 
-                        type="text" 
-                        wire:model.defer="type" 
-                        value="{{ $type }}"
-                        class="block w-full px-4 py-2 text-base text-gray-600 border border-gray-200 rounded-lg shadow-inner 
-                            bg-gray-100 cursor-not-allowed" 
-                        disabled
-                    >
-                @else
-                    <label for="type" class="block text-sm font-semibold text-gray-700 mb-1">Tipo</label>
-                    <select 
-                        id="type" 
-                        wire:model.defer="type" 
-                        class="block w-full px-4 py-2 text-base text-gray-900 border border-gray-300 rounded-lg shadow-sm 
-                            focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out"
-                    >
-                        <option value="">Selecione</option>
-                        <option value="artigo">Artigo</option>
-                        <option value="noticia">Notícia</option>
-                        <option value="pagina">Página</option>
-                    </select>
-                    @error('type') <span class="mt-1 text-sm text-red-600">{{ $message }}</span> @enderror
-                @endif
-            </div>
+        {{-- Título --}}
+        <div>
+            <label for="title" class="{{ $labelClass }}">Título da categoria</label>
+            <input
+                id="title"
+                type="text"
+                wire:model="title"
+                placeholder="Ex.: Marketing Digital"
+                class="{{ $inputClass }} {{ $errors->has('title') ? $errorInput : $normalInput }}"
+            >
+            @error('title')
+                <span class="{{ $errorClass }}">{{ $message }}</span>
+            @enderror
+        </div>
 
-            <!-- Campo Status (Exibir) -->
-            <div class="mb-6">
-                <label for="status" class="block text-sm font-semibold text-gray-700 mb-1">Exibir?</label>
-                <select 
-                    id="status" 
-                    wire:model.defer="status" 
-                    class="block w-full px-4 py-2 text-base text-gray-900 border border-gray-300 rounded-lg shadow-sm 
-                        focus:ring-blue-500 focus:border-blue-500 transition duration-150 ease-in-out"
+        {{-- Tipo --}}
+        <div>
+            <label for="type" class="{{ $labelClass }}">Tipo</label>
+            @if($parentId)
+                <input
+                    type="text"
+                    value="{{ $type }}"
+                    disabled
+                    class="{{ $inputClass }} {{ $normalInput }} cursor-not-allowed opacity-70"
                 >
-                    <option value="1">Sim</option>
-                    <option value="0">Não</option>
+            @else
+                <select
+                    id="type"
+                    wire:model="type"
+                    class="{{ $inputClass }} {{ $errors->has('type') ? $errorInput : $normalInput }}"
+                >
+                    <option value="">Selecione</option>
+                    <option value="artigo">Artigo</option>
+                    <option value="noticia">Notícia</option>
+                    <option value="pagina">Página</option>
                 </select>
-                @error('status') <span class="mt-1 text-sm text-red-600">{{ $message }}</span> @enderror
-            </div>
+                @error('type')
+                    <span class="{{ $errorClass }}">{{ $message }}</span>
+                @enderror
+            @endif
+        </div>
 
-            <!-- Botão de Salvar -->
-            <div class="mt-8 pt-4 border-t border-gray-200 flex justify-end">
-                <button 
-                    type="submit"
-                    wire:loading.attr="disabled"
-                    class="inline-flex items-center px-6 py-2.5 border border-transparent text-sm font-medium rounded-lg shadow-md text-white bg-blue-600 
-                        hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
-                >
-                    <span wire:loading.remove>
-                        <i class="fas fa-save mr-2"></i>
-                        @if($id && $parentId)
-                            Atualizar Subcategoria
-                        @elseif($id)
-                            Atualizar Categoria
-                        @elseif($parentId)
-                            Cadastrar Subcategoria
-                        @else
-                            Cadastrar Categoria
-                        @endif
-                    </span>
-                    <span wire:loading>
-                        <i class="fas fa-spinner fa-spin mr-2"></i> Salvando...
-                    </span>
-                </button>
-            </div>
-        </div>        
+        {{-- Exibir --}}
+        <div>
+            <label for="status" class="{{ $labelClass }}">Exibir?</label>
+            <select
+                id="status"
+                wire:model="status"
+                class="{{ $inputClass }} {{ $errors->has('status') ? $errorInput : $normalInput }}"
+            >
+                <option value="1">Sim</option>
+                <option value="0">Não</option>
+            </select>
+            @error('status')
+                <span class="{{ $errorClass }}">{{ $message }}</span>
+            @enderror
+        </div>
+
+        {{-- Salvar --}}
+        <div class="flex justify-end border-t border-slate-100 pt-4">
+            <button
+                type="submit"
+                wire:loading.attr="disabled"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+            >
+                <span wire:loading.remove>
+                    <i class="fas fa-save mr-1.5 text-xs"></i>
+                    @if($id && $parentId)
+                        Atualizar Subcategoria
+                    @elseif($id)
+                        Atualizar Categoria
+                    @elseif($parentId)
+                        Cadastrar Subcategoria
+                    @else
+                        Cadastrar Categoria
+                    @endif
+                </span>
+                <span wire:loading>
+                    <i class="fas fa-spinner fa-spin mr-1.5 text-xs"></i> Salvando...
+                </span>
+            </button>
+        </div>
     </form>
 </div>
