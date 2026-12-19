@@ -21,7 +21,7 @@ class AdContractForm extends Component
     public bool $active = true;
     public bool $free   = false;
 
-    public function mount(AdContract $contract = null)
+    public function mount(?AdContract $contract = null)
     {
         if ($contract && $contract->exists) {
             $this->contract   = $contract;
@@ -107,7 +107,7 @@ class AdContractForm extends Component
             'showConfirmButton' => false,
         ]);
 
-        redirect()->route('vendas.contracts.index');
+        $this->redirectRoute('vendas.contracts.index');
     }
 
     /**

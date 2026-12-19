@@ -8,8 +8,8 @@ use App\Models\Company;
 use App\Models\Plan;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
-use Livewire\WithFileUploads;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 class AdForm extends Component
 {
@@ -30,11 +30,19 @@ class AdForm extends Component
     public $end_date;
     public $active = true;
 
-    public function mount(Ad $ad = null)
+    public function mount(?Ad $ad = null)
     {
         if ($ad && $ad->exists) {
             $this->ad = $ad;
-            $this->fill($ad->toArray());
+            $this->company_id = $ad->company_id;
+            $this->plan_id = $ad->plan_id;
+            $this->ad_contract_id = $ad->ad_contract_id;
+            $this->title = $ad->title;
+            $this->link = $ad->link;
+            $this->start_date = $ad->start_date?->format('Y-m-d');
+            $this->end_date = $ad->end_date?->format('Y-m-d');
+            $this->active = (bool) $ad->active;
+            $this->imagePath = $ad->image;
         }
     }
 
@@ -46,7 +54,7 @@ class AdForm extends Component
 
     public function save(): void
     {
-        $isNew = !($this->ad->id ?? null);
+        $isNew = ! ($this->ad->id ?? null);
 
         $data = $this->validate([
             'company_id'     => 'required',
@@ -92,12 +100,12 @@ class AdForm extends Component
             'showConfirmButton' => false,
         ]);
 
-        redirect()->route('vendas.ads.index');
+        $this->redirectRoute('vendas.ads.index');
     }
 
     public function getImageUrlProperty()
     {
-        if ($this->image instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile) {
+        if ($this->image instanceof TemporaryUploadedFile) {
             return $this->image->temporaryUrl();
         }
 
@@ -112,9 +120,10 @@ class AdForm extends Component
     {
         // Filtra contratos pela empresa selecionada
         $contracts = $this->company_id
-            ? AdContract::where('company_id', $this->company_id)
+            ? AdContract::with('plan')
+                ->where('company_id', $this->company_id)
                 ->get()
-                ->mapWithKeys(fn ($c) => [$c->id => "Contrato #{$c->id} — {$c->plan->name}"])
+                ->mapWithKeys(fn ($contract) => [$contract->id => "Contrato #{$contract->id} — {$contract->plan?->name}"])
             : collect();
 
         return view('livewire.dashboard.vendas.ad-form', [

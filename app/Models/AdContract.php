@@ -71,7 +71,13 @@ class AdContract extends Model
     public function hasValidPayment(): bool
     {
         // Contrato free não precisa de pagamento
-        if ($this->free) return true;
+        if ($this->free) {
+            return true;
+        }
+
+        if ($this->relationLoaded('invoices')) {
+            return $this->invoices->contains(fn ($invoice) => $invoice->status === 'paid');
+        }
 
         return $this->invoices()
             ->where('status', 'paid')

@@ -45,12 +45,20 @@ class Ad extends Model
     public function isActive(): bool
     {
         $validDate = $this->start_date->lte(now()) &&
-            (!$this->end_date || $this->end_date->gte(now()));
+            (! $this->end_date || $this->end_date->gte(now()));
 
-        $validPayment = $this->contract->free
-            || $this->company->invoices()->where('status', 'paid')->exists();
+        $validPayment = $this->contract?->free || $this->hasPaidInvoice();
 
         return $this->active && $validDate && $validPayment;
+    }
+
+    private function hasPaidInvoice(): bool
+    {
+        if ($this->relationLoaded('company') && $this->company?->relationLoaded('invoices')) {
+            return $this->company->invoices->contains(fn ($invoice) => $invoice->status === 'paid');
+        }
+
+        return $this->company->invoices()->where('status', 'paid')->exists();
     }
 
     public function scopeActive($query)
